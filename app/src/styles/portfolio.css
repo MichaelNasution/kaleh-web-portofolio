@@ -232,7 +232,7 @@ img {
   z-index: 49;
   background: var(--ink);
   color: var(--paper);
-  padding: 100px var(--gutter) 40px;
+  padding: 100px var(--gutter) calc(40px + env(safe-area-inset-bottom, 0px));
   clip-path: inset(0 0 100%);
   transition: clip-path 0.7s var(--ease);
   flex-direction: column;
@@ -265,6 +265,10 @@ img {
 
 .kl-mobile-menu button:hover {
   opacity: 0.72;
+}
+
+.kl-mobile-menu button.is-active {
+  color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------

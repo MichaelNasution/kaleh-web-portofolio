@@ -4,7 +4,7 @@ import type { Lang, ProjectItem } from './data/types';
 import { articlesData, getPublishedArticles } from './data/articles';
 import { profileData } from './data/profile';
 import { useLenisScroll } from './hooks/useLenisScroll';
-import { Navbar } from './components/Navbar';
+import { Navbar, type NavSection } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { StatementSection } from './components/StatementSection';
 import { AboutStepsSection } from './components/AboutStepsSection';
@@ -35,6 +35,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [navSolid, setNavSolid] = useState(false);
   const [activeDock, setActiveDock] = useState<DockTab>('home');
+  const [activeSection, setActiveSection] = useState<NavSection>('home');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [articleSlug, setArticleSlug] = useState<string | null>(() =>
     readArticleSlugFromLocation()
@@ -84,11 +85,14 @@ export function App() {
 
       if (articleSlug !== null) {
         setActiveDock(hasArticles ? 'articles' : 'home');
+        setActiveSection(hasArticles ? 'articles' : 'home');
         return;
       }
 
+      const contactEl = document.getElementById('contact');
       const articlesEl = document.getElementById('articles');
       const workEl = document.getElementById('work');
+      const aboutEl = document.getElementById('about');
       const midpoint = y + window.innerHeight * 0.42;
 
       if (hasArticles && articlesEl && midpoint >= articlesEl.offsetTop) {
@@ -97,6 +101,18 @@ export function App() {
         setActiveDock('work');
       } else {
         setActiveDock('home');
+      }
+
+      if (contactEl && midpoint >= contactEl.offsetTop) {
+        setActiveSection('contact');
+      } else if (hasArticles && articlesEl && midpoint >= articlesEl.offsetTop) {
+        setActiveSection('articles');
+      } else if (workEl && midpoint >= workEl.offsetTop) {
+        setActiveSection('work');
+      } else if (aboutEl && midpoint >= aboutEl.offsetTop) {
+        setActiveSection('about');
+      } else {
+        setActiveSection('home');
       }
     };
 
@@ -188,6 +204,7 @@ export function App() {
         onLangChange={setLang}
         solid={navSolid}
         menuOpen={menuOpen}
+        activeSection={activeSection}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
         onCloseMenu={() => setMenuOpen(false)}
         onNavigateSection={navigateToSection}

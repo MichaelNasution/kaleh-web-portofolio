@@ -1,13 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+
+export type NavSection = 'home' | 'about' | 'work' | 'articles' | 'contact';
 
 interface NavbarProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   solid: boolean;
   menuOpen: boolean;
+  activeSection: NavSection;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
   onNavigateSection: (sectionId: string) => void;
@@ -19,22 +22,32 @@ export function Navbar({
   onLangChange,
   solid,
   menuOpen,
+  activeSection,
   onToggleMenu,
   onCloseMenu,
   onNavigateSection,
   hasArticles,
 }: NavbarProps) {
   const copy = uiCopy[lang].nav;
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const firstMobileItemRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const rafId = window.requestAnimationFrame(() => {
+      firstMobileItemRef.current?.focus();
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onCloseMenu();
+        menuBtnRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen, onCloseMenu]);
 
   const handleMobileJump = (sectionId: string) => {
@@ -63,17 +76,33 @@ export function Navbar({
         </a>
 
         <nav className="kl-nav-links" aria-label={copy.mainAria}>
-          <button type="button" onClick={() => onNavigateSection('home')}>
+          <button
+            type="button"
+            aria-current={activeSection === 'home' ? 'page' : undefined}
+            onClick={() => onNavigateSection('home')}
+          >
             {copy.home}
           </button>
-          <button type="button" onClick={() => onNavigateSection('work')}>
+          <button
+            type="button"
+            aria-current={activeSection === 'work' ? 'page' : undefined}
+            onClick={() => onNavigateSection('work')}
+          >
             {copy.projects}
           </button>
-          <button type="button" onClick={() => onNavigateSection('about')}>
+          <button
+            type="button"
+            aria-current={activeSection === 'about' ? 'page' : undefined}
+            onClick={() => onNavigateSection('about')}
+          >
             {copy.about}
           </button>
           {hasArticles && (
-            <button type="button" onClick={() => onNavigateSection('articles')}>
+            <button
+              type="button"
+              aria-current={activeSection === 'articles' ? 'page' : undefined}
+              onClick={() => onNavigateSection('articles')}
+            >
               {copy.articles}
             </button>
           )}
@@ -107,6 +136,7 @@ export function Navbar({
           </button>
 
           <button
+            ref={menuBtnRef}
             type="button"
             className="kl-menu-btn"
             aria-expanded={menuOpen}
@@ -121,10 +151,15 @@ export function Navbar({
       <div
         id="kl-mobile-menu"
         className={`kl-mobile-menu${menuOpen ? ' kl-mobile-menu--open' : ''}`}
+        role={menuOpen ? 'dialog' : undefined}
+        aria-modal={menuOpen ? true : undefined}
+        aria-label={copy.mainAria}
         aria-hidden={!menuOpen}
       >
         <button
+          ref={firstMobileItemRef}
           type="button"
+          className={activeSection === 'home' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => handleMobileJump('home')}
         >
@@ -132,6 +167,7 @@ export function Navbar({
         </button>
         <button
           type="button"
+          className={activeSection === 'work' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => handleMobileJump('work')}
         >
@@ -139,6 +175,7 @@ export function Navbar({
         </button>
         <button
           type="button"
+          className={activeSection === 'about' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => handleMobileJump('about')}
         >
@@ -147,6 +184,7 @@ export function Navbar({
         {hasArticles && (
           <button
             type="button"
+            className={activeSection === 'articles' ? 'is-active' : undefined}
             tabIndex={menuOpen ? 0 : -1}
             onClick={() => handleMobileJump('articles')}
           >
@@ -155,6 +193,7 @@ export function Navbar({
         )}
         <button
           type="button"
+          className={activeSection === 'contact' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => handleMobileJump('contact')}
         >
