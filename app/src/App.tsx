@@ -1,0 +1,245 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { Lang, ProjectItem } from './data/types';
+import { articlesData, getPublishedArticles } from './data/articles';
+import { profileData } from './data/profile';
+import { useLenisScroll } from './hooks/useLenisScroll';
+import { Navbar } from './components/Navbar';
+import { HeroSection } from './components/HeroSection';
+import { StatementSection } from './components/StatementSection';
+import { AboutStepsSection } from './components/AboutStepsSection';
+import { IntroSection } from './components/IntroSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { ArticlesSection } from './components/ArticlesSection';
+import { ArticleReader } from './components/ArticleReader';
+import { ContactSection } from './components/ContactSection';
+import { Footer } from './components/Footer';
+import { MobileDock, type DockTab } from './components/MobileDock';
+import { ProjectDrawer } from './components/ProjectDrawer';
+
+function readArticleSlugFromLocation(): string | null {
+  const pathMatch = window.location.pathname.match(/\/articles\/([^/?#]+)/);
+  if (pathMatch?.[1]) {
+    return decodeURIComponent(pathMatch[1]);
+  }
+  const hashMatch = window.location.hash.match(/^#\/articles\/([^/?#]+)/);
+  if (hashMatch?.[1]) {
+    return decodeURIComponent(hashMatch[1]);
+  }
+  return null;
+}
+
+export function App() {
+  // Bahasa awal sesuai spesifikasi: Indonesia ('id')
+  const [lang, setLang] = useState<Lang>('id');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [navSolid, setNavSolid] = useState(false);
+  const [activeDock, setActiveDock] = useState<DockTab>('home');
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [articleSlug, setArticleSlug] = useState<string | null>(() =>
+    readArticleSlugFromLocation()
+  );
+
+  const publishedArticles = useMemo(() => getPublishedArticles(), []);
+  const hasArticles = publishedArticles.length > 0;
+
+  const isOverlayOpen = menuOpen || selectedProject !== null;
+  const lenisRef = useLenisScroll(isOverlayOpen);
+
+  // Sinkronkan atribut lang & judul tab browser
+  useEffect(() => {
+    document.documentElement.lang = lang;
+
+    if (articleSlug) {
+      const found = articlesData.find((item) => item.slug === articleSlug);
+      if (found) {
+        document.title = `${found.title} — ${profileData.nickname}`;
+        return;
+      }
+    }
+
+    document.title = `${profileData.fullName} (${profileData.nickname}) — ${profileData.role}`;
+  }, [lang, articleSlug]);
+
+  // Dengarkan tombol back/forward browser untuk rute artikel
+  useEffect(() => {
+    const onPopState = () => {
+      setArticleSlug(readArticleSlugFromLocation());
+      setMenuOpen(false);
+      setSelectedProject(null);
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, []);
+
+  // Pantau posisi scroll untuk latar navbar & indikator dock mobile
+  useEffect(() => {
+    const updateScrollUi = () => {
+      const y = window.scrollY;
+      setNavSolid(y > 40 || articleSlug !== null);
+
+      if (articleSlug !== null) {
+        setActiveDock(hasArticles ? 'articles' : 'home');
+        return;
+      }
+
+      const articlesEl = document.getElementById('articles');
+      const workEl = document.getElementById('work');
+      const midpoint = y + window.innerHeight * 0.42;
+
+      if (hasArticles && articlesEl && midpoint >= articlesEl.offsetTop) {
+        setActiveDock('articles');
+      } else if (workEl && midpoint >= workEl.offsetTop) {
+        setActiveDock('work');
+      } else {
+        setActiveDock('home');
+      }
+    };
+
+    updateScrollUi();
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
+    window.addEventListener('resize', updateScrollUi, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScrollUi);
+      window.removeEventListener('resize', updateScrollUi);
+    };
+  }, [articleSlug, hasArticles]);
+
+  const scrollToElement = useCallback(
+    (sectionId: string) => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const target =
+        sectionId === 'home' ? null : document.getElementById(sectionId);
+
+      if (lenisRef.current && !reduced) {
+        if (target) {
+          lenisRef.current.scrollTo(target, { offset: 0 });
+        } else {
+          lenisRef.current.scrollTo(0);
+        }
+        return;
+      }
+
+      if (target) {
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    },
+    [lenisRef]
+  );
+
+  const navigateToSection = useCallback(
+    (sectionId: string) => {
+      setSelectedProject(null);
+      setMenuOpen(false);
+
+      if (articleSlug !== null) {
+        if (window.location.protocol !== 'file:') {
+          window.history.pushState({}, '', '/');
+        } else {
+          window.location.hash = '';
+        }
+        setArticleSlug(null);
+        window.requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          scrollToElement(sectionId);
+        });
+        return;
+      }
+
+      scrollToElement(sectionId);
+    },
+    [articleSlug, scrollToElement]
+  );
+
+  const openArticle = useCallback((slug: string) => {
+    setSelectedProject(null);
+    setMenuOpen(false);
+    if (window.location.protocol !== 'file:') {
+      window.history.pushState({}, '', `/articles/${encodeURIComponent(slug)}`);
+    } else {
+      window.location.hash = `#/articles/${encodeURIComponent(slug)}`;
+    }
+    setArticleSlug(slug);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const currentArticle = useMemo(() => {
+    if (!articleSlug) return null;
+    return articlesData.find((item) => item.slug === articleSlug) ?? null;
+  }, [articleSlug]);
+
+  const nextArticle = useMemo(() => {
+    if (!currentArticle || publishedArticles.length < 2) return null;
+    const idx = publishedArticles.findIndex((item) => item.slug === currentArticle.slug);
+    if (idx === -1) return publishedArticles[0];
+    return publishedArticles[(idx + 1) % publishedArticles.length];
+  }, [currentArticle, publishedArticles]);
+
+  return (
+    <div className="kl">
+      <Navbar
+        lang={lang}
+        onLangChange={setLang}
+        solid={navSolid}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((prev) => !prev)}
+        onCloseMenu={() => setMenuOpen(false)}
+        onNavigateSection={navigateToSection}
+        hasArticles={hasArticles}
+      />
+
+      {articleSlug ? (
+        <ArticleReader
+          lang={lang}
+          article={currentArticle}
+          nextArticle={nextArticle}
+          onBack={() => navigateToSection(hasArticles ? 'articles' : 'home')}
+          onOpenArticle={openArticle}
+        />
+      ) : (
+        <main>
+          <HeroSection lang={lang} onNavigateSection={navigateToSection} />
+          <StatementSection lang={lang} />
+          <AboutStepsSection lang={lang} />
+          <IntroSection lang={lang} />
+          <ProjectsSection lang={lang} onSelectProject={setSelectedProject} />
+          <ArticlesSection
+            lang={lang}
+            articles={publishedArticles}
+            onOpenArticle={openArticle}
+          />
+          <ContactSection lang={lang} />
+        </main>
+      )}
+
+      <Footer
+        lang={lang}
+        hasArticles={hasArticles}
+        onNavigateSection={navigateToSection}
+      />
+
+      <MobileDock
+        lang={lang}
+        activeTab={activeDock}
+        hidden={isOverlayOpen}
+        hasArticles={hasArticles}
+        onNavigateSection={navigateToSection}
+      />
+
+      <ProjectDrawer
+        lang={lang}
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
+      />
+    </div>
+  );
+}
+
+export default App;

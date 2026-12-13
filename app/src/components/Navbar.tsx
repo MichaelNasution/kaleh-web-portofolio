@@ -1,0 +1,166 @@
+import { useEffect } from 'react';
+import type { Lang } from '../data/types';
+import { uiCopy } from '../data/i18n';
+import { profileData } from '../data/profile';
+
+interface NavbarProps {
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  solid: boolean;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  onCloseMenu: () => void;
+  onNavigateSection: (sectionId: string) => void;
+  hasArticles: boolean;
+}
+
+export function Navbar({
+  lang,
+  onLangChange,
+  solid,
+  menuOpen,
+  onToggleMenu,
+  onCloseMenu,
+  onNavigateSection,
+  hasArticles,
+}: NavbarProps) {
+  const copy = uiCopy[lang].nav;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseMenu();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen, onCloseMenu]);
+
+  const handleMobileJump = (sectionId: string) => {
+    onCloseMenu();
+    onNavigateSection(sectionId);
+  };
+
+  return (
+    <>
+      <header
+        className={`kl-nav${solid && !menuOpen ? ' kl-nav--solid' : ''}${
+          menuOpen ? ' kl-nav--inverted' : ''
+        }`}
+      >
+        <a
+          href="#home"
+          className="kl-brand"
+          aria-label={`${profileData.fullName} (${profileData.nickname})`}
+          onClick={(event) => {
+            event.preventDefault();
+            onCloseMenu();
+            onNavigateSection('home');
+          }}
+        >
+          {profileData.nickname}.
+        </a>
+
+        <nav className="kl-nav-links" aria-label={copy.mainAria}>
+          <button type="button" onClick={() => onNavigateSection('home')}>
+            {copy.home}
+          </button>
+          <button type="button" onClick={() => onNavigateSection('work')}>
+            {copy.projects}
+          </button>
+          <button type="button" onClick={() => onNavigateSection('about')}>
+            {copy.about}
+          </button>
+          {hasArticles && (
+            <button type="button" onClick={() => onNavigateSection('articles')}>
+              {copy.articles}
+            </button>
+          )}
+        </nav>
+
+        <div className="kl-nav-right">
+          <div className="kl-lang" role="group" aria-label={copy.langAria}>
+            <button
+              type="button"
+              aria-pressed={lang === 'id'}
+              onClick={() => onLangChange('id')}
+            >
+              ID
+            </button>
+            <span aria-hidden="true">/</span>
+            <button
+              type="button"
+              aria-pressed={lang === 'en'}
+              onClick={() => onLangChange('en')}
+            >
+              EN
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="kl-contact-link"
+            onClick={() => onNavigateSection('contact')}
+          >
+            {copy.contactCta}
+          </button>
+
+          <button
+            type="button"
+            className="kl-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="kl-mobile-menu"
+            onClick={onToggleMenu}
+          >
+            {menuOpen ? copy.close : copy.menu}
+          </button>
+        </div>
+      </header>
+
+      <div
+        id="kl-mobile-menu"
+        className={`kl-mobile-menu${menuOpen ? ' kl-mobile-menu--open' : ''}`}
+        aria-hidden={!menuOpen}
+      >
+        <button
+          type="button"
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => handleMobileJump('home')}
+        >
+          {copy.home}
+        </button>
+        <button
+          type="button"
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => handleMobileJump('work')}
+        >
+          {copy.projects}
+        </button>
+        <button
+          type="button"
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => handleMobileJump('about')}
+        >
+          {copy.about}
+        </button>
+        {hasArticles && (
+          <button
+            type="button"
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => handleMobileJump('articles')}
+          >
+            {copy.articles}
+          </button>
+        )}
+        <button
+          type="button"
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => handleMobileJump('contact')}
+        >
+          {copy.contact}
+        </button>
+      </div>
+    </>
+  );
+}

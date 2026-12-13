@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" fill="none">
+  <rect width="320" height="400" fill="#E6DFD2"/>
+  <path d="M0 40H320M0 80H320M0 120H320M0 160H320M0 200H320M0 240H320M0 280H320M0 320H320M0 360H320" stroke="#140605" stroke-opacity="0.06"/>
+  <path d="M40 0V400M80 0V400M120 0V400M160 0V400M200 0V400M240 0V400M280 0V400" stroke="#140605" stroke-opacity="0.06"/>
+  <circle cx="160" cy="148" r="54" fill="#140605" fill-opacity="0.16"/>
+  <path d="M68 358C68 294 108 248 160 248C212 248 252 294 252 358" fill="#140605" fill-opacity="0.16"/>
+  <circle cx="160" cy="148" r="46" stroke="#140605" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M84 358C84 304 117 264 160 264C203 264 236 304 236 358" stroke="#140605" stroke-opacity="0.35" stroke-width="2"/>
+  <rect x="20" y="20" width="92" height="22" rx="11" fill="#1CB5FF" fill-opacity="0.22"/>
+  <circle cx="33" cy="31" r="4" fill="#1CB5FF"/>
+  <text x="44" y="35" fill="#140605" font-family="monospace" font-size="11" font-weight="600">FOTO 4:5</text>
+  <text x="160" y="384" text-anchor="middle" fill="#140605" fill-opacity="0.58" font-family="monospace" font-size="11" font-weight="600">kalehh · placeholder</text>
+</svg>
