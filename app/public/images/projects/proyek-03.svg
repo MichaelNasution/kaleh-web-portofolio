@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#EFE9DD"/>
+  <g stroke="#140605" stroke-opacity="0.07">
+    <path d="M0 60H960M0 120H960M0 180H960M0 240H960M0 300H960M0 360H960M0 420H960M0 480H960M0 540H960"/>
+    <path d="M80 0V600M160 0V600M240 0V600M320 0V600M400 0V600M480 0V600M560 0V600M640 0V600M720 0V600M800 0V600M880 0V600"/>
+  </g>
+  <rect x="56" y="56" width="848" height="488" rx="6" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.18"/>
+  <rect x="56" y="56" width="848" height="44" rx="6" fill="#140605"/>
+  <circle cx="84" cy="78" r="5" fill="#F8F5EF" fill-opacity="0.45"/>
+  <circle cx="102" cy="78" r="5" fill="#F8F5EF" fill-opacity="0.45"/>
+  <circle cx="120" cy="78" r="5" fill="#1CB5FF"/>
+  <text x="148" y="82" fill="#F8F5EF" font-family="monospace" font-size="13" font-weight="600">PROYEK 03 · AI SYSTEMS · RASIO 16:10</text>
+  <rect x="92" y="136" width="248" height="172" rx="4" fill="#EFE9DD" stroke="#140605" stroke-opacity="0.16"/>
+  <rect x="114" y="164" width="110" height="12" rx="2" fill="#140605" fill-opacity="0.22"/>
+  <rect x="114" y="196" width="204" height="36" rx="4" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.16"/>
+  <rect x="114" y="246" width="204" height="36" rx="4" fill="#1CB5FF" fill-opacity="0.18" stroke="#1CB5FF" stroke-opacity="0.65"/>
+  <rect x="368" y="136" width="500" height="172" rx="4" fill="#EFE9DD" stroke="#140605" stroke-opacity="0.16"/>
+  <rect x="396" y="180" width="96" height="84" rx="4" fill="#F8F5EF" stroke="#140605" stroke-width="1.8"/>
+  <rect x="570" y="180" width="96" height="84" rx="4" fill="#1CB5FF" fill-opacity="0.16" stroke="#1CB5FF" stroke-width="2"/>
+  <rect x="744" y="180" width="96" height="84" rx="4" fill="#140605"/>
+  <path d="M492 222H570M666 222H744" stroke="#140605" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="92" y="336" width="776" height="168" rx="4" fill="#140605" fill-opacity="0.04" stroke="#140605" stroke-opacity="0.14" stroke-dasharray="6 6"/>
+  <text x="480" y="410" text-anchor="middle" fill="#140605" font-family="sans-serif" font-size="24" font-weight="700">Placeholder Pratinjau Proyek 03</text>
+  <text x="480" y="442" text-anchor="middle" fill="#140605" fill-opacity="0.58" font-family="monospace" font-size="13">Ganti gambar di public/images/projects/proyek-03.svg atau perbarui src/data/projects.ts</text>
+</svg>

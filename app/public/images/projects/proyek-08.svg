@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" fill="none">
+  <rect width="960" height="600" fill="#EFE9DD"/>
+  <g stroke="#140605" stroke-opacity="0.07">
+    <path d="M0 60H960M0 120H960M0 180H960M0 240H960M0 300H960M0 360H960M0 420H960M0 480H960M0 540H960"/>
+    <path d="M80 0V600M160 0V600M240 0V600M320 0V600M400 0V600M480 0V600M560 0V600M640 0V600M720 0V600M800 0V600M880 0V600"/>
+  </g>
+  <rect x="56" y="56" width="848" height="488" rx="6" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.18"/>
+  <rect x="56" y="56" width="848" height="44" rx="6" fill="#140605"/>
+  <circle cx="84" cy="78" r="5" fill="#F8F5EF" fill-opacity="0.45"/>
+  <circle cx="102" cy="78" r="5" fill="#F8F5EF" fill-opacity="0.45"/>
+  <circle cx="120" cy="78" r="5" fill="#1CB5FF"/>
+  <text x="148" y="82" fill="#F8F5EF" font-family="monospace" font-size="13" font-weight="600">PROYEK 08 · COMPUTER VISION · RASIO 16:10</text>
+  <rect x="92" y="136" width="776" height="172" rx="4" fill="#EFE9DD" stroke="#140605" stroke-opacity="0.16"/>
+  <rect x="132" y="160" width="220" height="124" rx="4" fill="#F8F5EF" stroke="#140605" stroke-width="1.8"/>
+  <rect x="164" y="182" width="112" height="78" stroke="#1CB5FF" stroke-width="2.5"/>
+  <circle cx="220" cy="221" r="14" stroke="#140605" stroke-width="2"/>
+  <rect x="410" y="160" width="426" height="124" rx="4" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.18"/>
+  <rect x="436" y="184" width="148" height="76" stroke="#140605" stroke-dasharray="4 4" stroke-width="1.8"/>
+  <rect x="616" y="176" width="184" height="92" stroke="#1CB5FF" stroke-width="2.5"/>
+  <rect x="92" y="336" width="776" height="168" rx="4" fill="#140605" fill-opacity="0.04" stroke="#140605" stroke-opacity="0.14" stroke-dasharray="6 6"/>
+  <text x="480" y="410" text-anchor="middle" fill="#140605" font-family="sans-serif" font-size="24" font-weight="700">Placeholder Pratinjau Proyek 08</text>
+  <text x="480" y="442" text-anchor="middle" fill="#140605" fill-opacity="0.58" font-family="monospace" font-size="13">Ganti gambar di public/images/projects/proyek-08.svg atau perbarui src/data/projects.ts</text>
+</svg>
