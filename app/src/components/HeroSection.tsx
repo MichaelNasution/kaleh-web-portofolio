@@ -364,7 +364,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
             </div>
             <div>
               <small>{copy.cardLocationLabel}</small>
-              <b>Indonesia</b>
+              <b>{profileData.shortLocation}</b>
             </div>
           </div>
           <div className="kl-idcard-row kl-idcard-row--full kl-idcard-row--last">
