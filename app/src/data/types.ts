@@ -20,6 +20,7 @@ export interface ProfileData {
   heroLinesDesktop: [string, string];
   heroLinesMobile: [string, string];
   location: LocalizedText;
+  shortLocation: string;
   availability: LocalizedText;
   footerStatus: LocalizedText;
   /** Kosongkan ("") jika email belum diisi; formulir mailto & tombol salin aktif otomatis setelah diisi. */

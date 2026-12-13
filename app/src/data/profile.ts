@@ -11,9 +11,10 @@ export const profileData: ProfileData = {
   heroLinesDesktop: ['AI', 'Engineer'],
   heroLinesMobile: ['AI', 'Engineer'],
   location: {
-    id: 'Indonesia — Domisili menyusul',
-    en: 'Indonesia — City pending',
+    id: 'Medan, Indonesia',
+    en: 'Medan, Indonesia',
   },
+  shortLocation: 'Medan, ID',
   availability: {
     id: 'Terbuka untuk magang AI',
     en: 'Open for AI internships',
@@ -26,10 +27,10 @@ export const profileData: ProfileData = {
   email: '',
   emailPlaceholder: 'email-michael@domain.com',
   // Ganti file foto di public/images/ lalu perbarui path di bawah ini.
-  photoSrc: '/images/profile-placeholder.svg',
+  photoSrc: '/images/profile.jpg',
   photoAlt: {
-    id: 'Placeholder foto profil Michael Pratama Nasution (kalehh)',
-    en: 'Profile photo placeholder for Michael Pratama Nasution (kalehh)',
+    id: 'Foto profil Michael Pratama Nasution (kalehh)',
+    en: 'Profile portrait of Michael Pratama Nasution (kalehh)',
   },
   // Ganti gambar deretan horizontal hero di public/images/filmstrip/
   filmstripImages: [
@@ -42,21 +43,21 @@ export const profileData: ProfileData = {
   ],
   // Pernyataan personal yang muncul kata demi kata saat scroll.
   statement: {
-    id: '“Pernyataan personal singkat tentang ketertarikan dan cara kerja Michael di bidang AI — segera diperbarui.”',
-    en: '“Short personal statement on Michael’s approach and interest in AI engineering — coming soon.”',
+    id: '“Beradaptasi dan membangun — bergerak di persimpangan AI, keamanan, dan rekayasa perangkat lunak.”',
+    en: '“Adapt and build — working somewhere between AI, security, and software.”',
   },
   // Pengantar profil singkat setelah panel Tentang.
   introLead: {
-    id: 'Halo, saya Michael Pratama Nasution (kalehh). Ruang bio singkat ini disiapkan untuk memperkenalkan latar belakang, fokus AI Engineering, dan tujuan magang saya.',
-    en: 'Hi, I’m Michael Pratama Nasution (kalehh). This short bio section is ready for my background, AI Engineering focus, and internship goals.',
+    id: 'Halo, saya Michael Pratama Nasution (kalehh) — mahasiswa Institut Teknologi Del di Medan yang bergerak di persimpangan AI, keamanan, dan rekayasa perangkat lunak.',
+    en: 'Hi, I’m Michael Pratama Nasution (kalehh) — a student at Del Institute of Technology in Medan working somewhere between AI, security, and software.',
   },
   introFocus: {
-    id: 'Ringkasan fokus utama di bidang kecerdasan buatan dan rekayasa sistem — menyusul.',
-    en: 'Summary of primary focus areas in AI engineering and applied systems — to be filled.',
+    id: 'Fokus membangun fondasi AI Engineering di atas arsitektur perangkat lunak yang bersih, pemrograman sistem, dan kesadaran keamanan.',
+    en: 'Focused on building strong AI Engineering foundations on top of clean software architecture, systems programming, and security awareness.',
   },
   introApproach: {
-    id: 'Ringkasan cara merancang eksperimen, evaluasi model, dan implementasi — menyusul.',
-    en: 'Summary of approach to experimentation, model evaluation, and deployment — to be filled.',
+    id: 'Mengusung prinsip adapt(); — belajar cepat, merancang struktur kode yang modular, dan memvalidasi solusi secara terukur.',
+    en: 'Guided by adapt(); — learning fast, designing clean modular code structures, and validating solutions systematically.',
   },
   cv: {
     // Letakkan PDF di app/public/cv/CV-Michael-Pratama-Nasution.pdf lalu ubah available menjadi true.
@@ -68,19 +69,19 @@ export const profileData: ProfileData = {
     {
       id: 'github',
       label: 'GitHub',
-      url: '',
+      url: 'https://github.com/MichaelNasution',
       icon: 'github',
     },
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      url: '',
+      url: 'https://www.linkedin.com/in/michaelnasution',
       icon: 'linkedin',
     },
     {
       id: 'instagram',
       label: 'Instagram',
-      url: '',
+      url: 'https://instagram.com/michaelprtm_',
       icon: 'instagram',
     },
   ],
