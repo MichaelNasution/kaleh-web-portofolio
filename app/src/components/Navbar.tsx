@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
@@ -29,16 +29,25 @@ export function Navbar({
   hasArticles,
 }: NavbarProps) {
   const copy = uiCopy[lang].nav;
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const firstMobileItemRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
+    const rafId = window.requestAnimationFrame(() => {
+      firstMobileItemRef.current?.focus();
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onCloseMenu();
+        menuBtnRef.current?.focus();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen, onCloseMenu]);
 
   const handleMobileJump = (sectionId: string) => {
@@ -127,6 +136,7 @@ export function Navbar({
           </button>
 
           <button
+            ref={menuBtnRef}
             type="button"
             className="kl-menu-btn"
             aria-expanded={menuOpen}
@@ -141,9 +151,13 @@ export function Navbar({
       <div
         id="kl-mobile-menu"
         className={`kl-mobile-menu${menuOpen ? ' kl-mobile-menu--open' : ''}`}
+        role={menuOpen ? 'dialog' : undefined}
+        aria-modal={menuOpen ? true : undefined}
+        aria-label={copy.mainAria}
         aria-hidden={!menuOpen}
       >
         <button
+          ref={firstMobileItemRef}
           type="button"
           className={activeSection === 'home' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
