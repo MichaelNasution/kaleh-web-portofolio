@@ -138,7 +138,12 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
                       loading="eager"
                     />
                     <span className="kl-row-no">{project.number}</span>
-                    <span>{project.title}</span>
+                    <span className="kl-row-title">
+                      {project.title}
+                      {project.featured && (
+                        <span className="kl-row-featured">{copy.featuredBadge}</span>
+                      )}
+                    </span>
                     <span className="kl-row-muted kl-row-cat">{project.category}</span>
                     <span className="kl-row-muted kl-row-year">{project.year}</span>
                     <span className="kl-row-arrow" aria-hidden="true">
