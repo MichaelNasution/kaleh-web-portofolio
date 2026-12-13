@@ -28,6 +28,7 @@ Situs ini dirancang sebagai ruang dokumentasi karya, profil teknis, studi kasus 
 
 ```text
 kaleh-web-portofolio/
+├── TODO_CONTENT.md      # Daftar materi personal, proyek, dan hosting yang menyusul
 └── app/
     ├── public/          # Favicon, aset visual, dan direktori CV
     └── src/
@@ -39,7 +40,7 @@ kaleh-web-portofolio/
 
 ## Status
 
-Arsitektur tampilan dan interaksi telah selesai dibangun. Pengisian materi personal (proyek, dokumentasi visual, artikel, tautan publik, dan berkas CV) dilakukan secara bertahap melalui `app/src/data/`.
+Arsitektur tampilan, navigasi, identitas profil terverifikasi (foto profil, domisili Medan, Institut Teknologi Del, serta tautan sosial GitHub, LinkedIn, dan Instagram), dan struktur 10 slot proyek placeholder telah terpasang. Pengisian materi yang masih tertunda (email publik, berkas CV, proyek nyata, riwayat detail, sertifikat, artikel, serta rilis hosting) dicatat lengkap pada [TODO_CONTENT.md](TODO_CONTENT.md).
 
 ---
 
