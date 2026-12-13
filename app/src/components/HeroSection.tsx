@@ -291,7 +291,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
         </span>
       </h1>
 
-      <h1
+      <div
         className="kl-hero-title kl-hero-title--mobile"
         aria-hidden="true"
         style={{ fontSize: 'min(16vw, 24vh)' }}
@@ -302,7 +302,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
         <span className="kl-reveal-line">
           <span style={{ animationDelay: '0.27s' }}>{profileData.heroLinesMobile[1]}</span>
         </span>
-      </h1>
+      </div>
 
       <div className="kl-film" aria-hidden="true">
         <div className="kl-film-track">
