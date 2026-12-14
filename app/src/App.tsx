@@ -208,6 +208,7 @@ export function App() {
         onLangChange={setLang}
         solid={navSolid}
         menuOpen={menuOpen}
+        isArticle={articleSlug !== null}
         activeSection={activeSection}
         onToggleMenu={() => setMenuOpen((prev) => !prev)}
         onCloseMenu={() => setMenuOpen(false)}

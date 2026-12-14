@@ -12,6 +12,10 @@ export interface UiCopy {
     menu: string;
     close: string;
     langAria: string;
+    copyEmail: string;
+    emailCopied: string;
+    emailCopyFailed: string;
+    statusShort: string;
   };
   hero: {
     sectionAria: string;
@@ -151,10 +155,14 @@ export const uiCopy: Record<Lang, UiCopy> = {
       about: 'Tentang',
       articles: 'Artikel',
       contact: 'Kontak',
-      contactCta: 'Kontak ↓',
+      contactCta: 'Kontak',
       menu: 'Menu',
       close: 'Tutup',
       langAria: 'Pilihan bahasa',
+      copyEmail: 'Salin email',
+      emailCopied: 'Tersalin ✓',
+      emailCopyFailed: 'Gagal menyalin',
+      statusShort: 'Terbuka magang AI',
     },
     hero: {
       sectionAria: 'Perkenalan',
@@ -293,10 +301,14 @@ export const uiCopy: Record<Lang, UiCopy> = {
       about: 'About',
       articles: 'Articles',
       contact: 'Contact',
-      contactCta: 'Contact ↓',
+      contactCta: 'Contact',
       menu: 'Menu',
       close: 'Close',
       langAria: 'Language selector',
+      copyEmail: 'Copy email',
+      emailCopied: 'Copied ✓',
+      emailCopyFailed: 'Copy failed',
+      statusShort: 'Open for AI intern',
     },
     hero: {
       sectionAria: 'Introduction',

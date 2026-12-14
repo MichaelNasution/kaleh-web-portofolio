@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+import { useCopyEmail } from '../hooks/useCopyEmail';
 
 interface ContactSectionProps {
   lang: Lang;
@@ -12,10 +13,8 @@ export function ContactSection({ lang }: ContactSectionProps) {
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
   const [message, setMessage] = useState('');
-  const [copied, setCopied] = useState(false);
-
-  const targetEmail = profileData.email.trim();
-  const hasEmail = Boolean(targetEmail);
+  const { available: hasEmail, email: targetEmail, state: copyState, copy: handleCopyEmail } =
+    useCopyEmail();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,17 +27,6 @@ export function ContactSection({ lang }: ContactSectionProps) {
       `Nama: ${name.trim()}\nEmail: ${senderEmail.trim()}\n\n${message.trim()}`
     );
     window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
-  };
-
-  const handleCopyEmail = async () => {
-    if (!hasEmail) return;
-    try {
-      await navigator.clipboard.writeText(targetEmail);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Abaikan bila clipboard tidak tersedia
-    }
   };
 
   return (
@@ -128,7 +116,11 @@ export function ContactSection({ lang }: ContactSectionProps) {
             disabled={!hasEmail}
             onClick={handleCopyEmail}
           >
-            {copied ? copy.copied : copy.copyEmail}
+            {copyState === 'copied'
+              ? copy.copied
+              : copyState === 'failed'
+                ? uiCopy[lang].nav.emailCopyFailed
+                : copy.copyEmail}
           </button>
 
           {!hasEmail && <p className="kl-form-note">{copy.emailPendingHint}</p>}

@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+import { projectsData } from '../data/projects';
+import { useCopyEmail } from '../hooks/useCopyEmail';
 
 export type NavSection = 'home' | 'about' | 'work' | 'articles' | 'contact';
 
@@ -10,6 +12,7 @@ interface NavbarProps {
   onLangChange: (lang: Lang) => void;
   solid: boolean;
   menuOpen: boolean;
+  isArticle: boolean;
   activeSection: NavSection;
   onToggleMenu: () => void;
   onCloseMenu: () => void;
@@ -22,6 +25,7 @@ export function Navbar({
   onLangChange,
   solid,
   menuOpen,
+  isArticle,
   activeSection,
   onToggleMenu,
   onCloseMenu,
@@ -29,8 +33,38 @@ export function Navbar({
   hasArticles,
 }: NavbarProps) {
   const copy = uiCopy[lang].nav;
+  const headerRef = useRef<HTMLElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const firstMobileItemRef = useRef<HTMLButtonElement | null>(null);
+  const { available: emailAvailable, state: copyState, copy: copyEmail } = useCopyEmail();
+
+  // Hitung progres scroll langsung ke CSS variable --nav-p tanpa memicu re-render React.
+  useEffect(() => {
+    let rafId = 0;
+
+    const writeProgress = () => {
+      rafId = 0;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0;
+      headerRef.current?.style.setProperty('--nav-p', progress.toFixed(4));
+    };
+
+    const scheduleWrite = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(writeProgress);
+      }
+    };
+
+    writeProgress();
+    window.addEventListener('scroll', scheduleWrite, { passive: true });
+    window.addEventListener('resize', scheduleWrite, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleWrite);
+      window.removeEventListener('resize', scheduleWrite);
+    };
+  }, [isArticle]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -50,6 +84,43 @@ export function Navbar({
     };
   }, [menuOpen, onCloseMenu]);
 
+  const navItems = useMemo(() => {
+    const base: Array<{ id: NavSection; label: string; count?: number }> = [
+      { id: 'home', label: copy.home },
+      { id: 'about', label: copy.about },
+      { id: 'work', label: copy.projects, count: projectsData.length },
+    ];
+    if (hasArticles) {
+      base.push({ id: 'articles', label: copy.articles });
+    }
+    return base;
+  }, [copy.home, copy.about, copy.projects, copy.articles, hasArticles]);
+
+  const sectionOrder = useMemo<NavSection[]>(() => {
+    const order: NavSection[] = ['home', 'about', 'work'];
+    if (hasArticles) order.push('articles');
+    order.push('contact');
+    return order;
+  }, [hasArticles]);
+
+  const sectionLabels: Record<NavSection, string> = {
+    home: copy.home,
+    about: copy.about,
+    work: copy.projects,
+    articles: copy.articles,
+    contact: copy.contact,
+  };
+
+  const activeIndex = Math.max(0, sectionOrder.indexOf(activeSection));
+  const activeNumber = String(activeIndex + 1).padStart(2, '0');
+  const showHeroStatus = activeSection === 'home' && !solid && !isArticle;
+
+  const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    event.preventDefault();
+    onCloseMenu();
+    onNavigateSection(sectionId);
+  };
+
   const handleMobileJump = (sectionId: string) => {
     onCloseMenu();
     onNavigateSection(sectionId);
@@ -58,54 +129,55 @@ export function Navbar({
   return (
     <>
       <header
+        ref={headerRef}
         className={`kl-nav${solid && !menuOpen ? ' kl-nav--solid' : ''}${
           menuOpen ? ' kl-nav--inverted' : ''
         }`}
       >
-        <a
-          href="#home"
-          className="kl-brand"
-          aria-label={`${profileData.fullName} (${profileData.nickname})`}
-          onClick={(event) => {
-            event.preventDefault();
-            onCloseMenu();
-            onNavigateSection('home');
-          }}
-        >
-          {profileData.nickname}.
-        </a>
+        <div className="kl-nav-left">
+          <a
+            href="#home"
+            className="kl-brand"
+            aria-label={`${profileData.fullName} (${profileData.nickname})`}
+            onClick={(event) => handleLinkClick(event, 'home')}
+          >
+            {profileData.nickname}.
+          </a>
+
+          {!menuOpen &&
+            (showHeroStatus ? (
+              <a
+                href="#contact"
+                className="kl-nav-status"
+                onClick={(event) => handleLinkClick(event, 'contact')}
+              >
+                <span className="kl-dot kl-dot--static" aria-hidden="true" />
+                <span>{profileData.availability[lang]}</span>
+              </a>
+            ) : (
+              <span className="kl-nav-where" aria-hidden="true">
+                / {activeNumber} {sectionLabels[activeSection]}
+              </span>
+            ))}
+        </div>
 
         <nav className="kl-nav-links" aria-label={copy.mainAria}>
-          <button
-            type="button"
-            aria-current={activeSection === 'home' ? 'page' : undefined}
-            onClick={() => onNavigateSection('home')}
-          >
-            {copy.home}
-          </button>
-          <button
-            type="button"
-            aria-current={activeSection === 'work' ? 'page' : undefined}
-            onClick={() => onNavigateSection('work')}
-          >
-            {copy.projects}
-          </button>
-          <button
-            type="button"
-            aria-current={activeSection === 'about' ? 'page' : undefined}
-            onClick={() => onNavigateSection('about')}
-          >
-            {copy.about}
-          </button>
-          {hasArticles && (
-            <button
-              type="button"
-              aria-current={activeSection === 'articles' ? 'page' : undefined}
-              onClick={() => onNavigateSection('articles')}
+          {navItems.map((item, idx) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              aria-current={activeSection === item.id ? 'page' : undefined}
+              onClick={(event) => handleLinkClick(event, item.id)}
             >
-              {copy.articles}
-            </button>
-          )}
+              <span className="kl-nav-num" aria-hidden="true">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              <span>{item.label}</span>
+              {item.count !== undefined && (
+                <sup className="kl-nav-count">{item.count}</sup>
+              )}
+            </a>
+          ))}
         </nav>
 
         <div className="kl-nav-right">
@@ -117,7 +189,6 @@ export function Navbar({
             >
               ID
             </button>
-            <span aria-hidden="true">/</span>
             <button
               type="button"
               aria-pressed={lang === 'en'}
@@ -127,13 +198,29 @@ export function Navbar({
             </button>
           </div>
 
-          <button
-            type="button"
+          {emailAvailable && (
+            <button
+              type="button"
+              className={`kl-nav-copy${copyState !== 'idle' ? ` is-${copyState}` : ''}`}
+              onClick={copyEmail}
+              aria-live="polite"
+            >
+              {copyState === 'copied'
+                ? copy.emailCopied
+                : copyState === 'failed'
+                  ? copy.emailCopyFailed
+                  : copy.copyEmail}
+            </button>
+          )}
+
+          <a
+            href="#contact"
             className="kl-contact-link"
-            onClick={() => onNavigateSection('contact')}
+            aria-current={activeSection === 'contact' ? 'page' : undefined}
+            onClick={(event) => handleLinkClick(event, 'contact')}
           >
             {copy.contactCta}
-          </button>
+          </a>
 
           <button
             ref={menuBtnRef}
@@ -167,19 +254,19 @@ export function Navbar({
         </button>
         <button
           type="button"
-          className={activeSection === 'work' ? 'is-active' : undefined}
-          tabIndex={menuOpen ? 0 : -1}
-          onClick={() => handleMobileJump('work')}
-        >
-          {copy.projects}
-        </button>
-        <button
-          type="button"
           className={activeSection === 'about' ? 'is-active' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => handleMobileJump('about')}
         >
           {copy.about}
+        </button>
+        <button
+          type="button"
+          className={activeSection === 'work' ? 'is-active' : undefined}
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => handleMobileJump('work')}
+        >
+          {copy.projects}
         </button>
         {hasArticles && (
           <button
