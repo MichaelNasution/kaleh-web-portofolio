@@ -152,6 +152,9 @@ export function Navbar({
   };
 
   const handleMobileJump = (sectionId: string) => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     onCloseMenu();
     onNavigateSection(sectionId);
   };

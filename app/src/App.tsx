@@ -138,6 +138,16 @@ export function App() {
       const target =
         sectionId === 'home' ? null : document.getElementById(sectionId);
 
+      // Buka kunci scroll terlebih dahulu sebelum Lenis/browser menjalankan scroll
+      // agar navigasi dari menu mobile atau drawer proyek tidak diabaikan oleh Lenis.
+      document.body.style.overflow = '';
+      if (lenisRef.current) {
+        if (lenisRef.current.isStopped) {
+          lenisRef.current.start();
+        }
+        lenisRef.current.resize();
+      }
+
       if (lenisRef.current && !reduced) {
         if (target) {
           lenisRef.current.scrollTo(target, { offset: 0 });

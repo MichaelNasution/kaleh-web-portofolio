@@ -470,6 +470,8 @@ img {
   display: flex;
   position: fixed;
   inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   pointer-events: none;
 }
 
@@ -486,13 +488,20 @@ img {
   background: transparent;
   border: 0;
   padding: 0;
-  font-size: 15vw;
+  font-size: clamp(32px, min(15vw, 13svh), 120px);
   font-weight: 800;
   line-height: 0.95;
+  -webkit-tap-highlight-color: transparent;
   transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
 }
 
-.kl-mobile-menu button:hover {
+@media (hover: hover) {
+  .kl-mobile-menu button:hover {
+    opacity: 0.72;
+  }
+}
+
+.kl-mobile-menu button:active {
   opacity: 0.72;
 }
 
