@@ -42,8 +42,14 @@ export function ContactSection({ lang }: ContactSectionProps) {
   };
 
   return (
-    <section id="contact" className="kl-contact" aria-labelledby="kl-contact-title">
-      <div className="kl-section-head">
+    <section
+      id="contact"
+      data-choreo="true"
+      className="kl-contact"
+      aria-labelledby="kl-contact-title"
+    >
+      <span className="kl-choreo-rule" data-draw-rule="true" aria-hidden="true" />
+      <div className="kl-section-head" data-draw-eyebrow="true">
         <span className="kl-label">{copy.eyebrow}</span>
         <span className="kl-label">
           <span className="kl-dot kl-dot--live" aria-hidden="true" />
@@ -51,14 +57,14 @@ export function ContactSection({ lang }: ContactSectionProps) {
         </span>
       </div>
 
-      <h2 id="kl-contact-title" className="kl-contact-title">
+      <h2 id="kl-contact-title" className="kl-contact-title" data-reveal="true">
         {copy.titleLine1}
         <br />
         {copy.titleLine2}
       </h2>
 
-      <div className="kl-contact-grid">
-        <form onSubmit={handleSubmit}>
+      <div className="kl-contact-grid" data-reveal-group="true">
+        <form data-reveal="true" onSubmit={handleSubmit}>
           <label className="kl-field">
             <span>{copy.nameLabel}</span>
             <input
@@ -101,7 +107,7 @@ export function ContactSection({ lang }: ContactSectionProps) {
           {!hasEmail && <p className="kl-form-note">{copy.submitPending}</p>}
         </form>
 
-        <div>
+        <div data-reveal="true">
           <span className="kl-field" style={{ margin: 0 }}>
             <span>{copy.directLabel}</span>
           </span>

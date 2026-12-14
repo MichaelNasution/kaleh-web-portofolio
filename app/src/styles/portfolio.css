@@ -34,6 +34,7 @@ img {
   --line: #14060524;
   --grid: #14060512;
   --accent: #1cb5ff;
+  --accent-ink: #026699;
   --live: #2fb36b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: clamp(20px, 2.2vw, 32px);
@@ -453,27 +454,32 @@ img {
 }
 
 .kl-idcard-photo {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 8px;
   display: grid;
 }
 
 .kl-idcard-print {
-  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  opacity: 0.55;
-  background: repeating-radial-gradient(
-    circle at 50% 60%,
-    #0000 0 3px,
-    #1406058c 3px 4px
-  );
-  border-radius: 50%;
-  padding: 6px;
 }
 
-.kl-idcard-photo img {
+.kl-idcard-camera {
+  width: 104%;
+  max-width: none;
+  height: auto;
+  margin-left: -4%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.kl-idcard-portrait {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   object-position: center 30%;
@@ -485,12 +491,12 @@ img {
   display: block;
 }
 
-.kl-idcard.is-colored .kl-idcard-photo img {
+.kl-idcard.is-colored .kl-idcard-portrait {
   filter: none;
 }
 
 @media (hover: hover) {
-  .kl-idcard:hover .kl-idcard-photo img {
+  .kl-idcard:hover .kl-idcard-portrait {
     filter: none;
   }
 }
@@ -709,7 +715,7 @@ img {
 
 .kl-statement-line {
   display: block;
-  transition: opacity 0.25s linear, transform 0.25s linear;
+  will-change: opacity, transform;
 }
 
 .kl-statement-line--adapt {
@@ -956,6 +962,7 @@ button.kl-chip:hover {
    Introduction Bio Section
    -------------------------------------------------------------------------- */
 .kl-intro {
+  position: relative;
   padding: clamp(100px, 16vh, 200px) var(--gutter);
   grid-template-columns: 1.25fr 1fr;
   gap: clamp(40px, 8vw, 140px);
@@ -1000,6 +1007,7 @@ button.kl-chip:hover {
    Projects Section, Hover Preview, & Detail Drawer
    -------------------------------------------------------------------------- */
 .kl-work {
+  position: relative;
   padding: clamp(80px, 12vh, 140px) var(--gutter) 40px;
 }
 
@@ -1507,6 +1515,7 @@ button.kl-row {
    Articles Section & Reader Page
    -------------------------------------------------------------------------- */
 .kl-writing {
+  position: relative;
   padding: clamp(80px, 12vh, 140px) var(--gutter) 40px;
 }
 
@@ -1763,6 +1772,7 @@ button.kl-row {
    Contact Section
    -------------------------------------------------------------------------- */
 .kl-contact {
+  position: relative;
   padding: clamp(80px, 12vh, 140px) var(--gutter) clamp(80px, 12vh, 120px);
 }
 
@@ -2385,5 +2395,380 @@ button.kl-row {
   .kl-doodle-note {
     stroke-dashoffset: 0;
     opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ArtCraft-Style Scroll Ruler & On-Demand Minimap (Zero-Overlap Lane)
+   -------------------------------------------------------------------------- */
+html[data-ruler="on"] {
+  scrollbar-width: none;
+}
+
+html[data-ruler="on"]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.kl-choreo-rule {
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--line);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+html[data-ruler] .kl-nav,
+html[data-ruler] .kl-intro,
+html[data-ruler] .kl-work,
+html[data-ruler] .kl-writing,
+html[data-ruler] .kl-contact,
+html[data-ruler] .kl-footer,
+html[data-ruler] .kl-step,
+html[data-ruler] .kl-statement-inner,
+html[data-ruler] .kl-article {
+  padding-right: calc(var(--gutter) + var(--ruler-rail, 0px));
+}
+
+html[data-ruler] .kl-choreo-rule,
+html[data-ruler] .kl-hero-foot,
+html[data-ruler] .kl-step-tabs,
+html[data-ruler] .kl-scroll-hint,
+html[data-ruler] .kl-step-counter {
+  right: calc(var(--gutter) + var(--ruler-rail, 0px));
+}
+
+html[data-ruler] .kl-doodle--right {
+  right: calc(3vw + var(--ruler-rail, 0px));
+}
+
+.kl-ruler-wrap {
+  --ruler-bg: var(--paper);
+  --ruler-fg: var(--ink);
+  --ruler-border: var(--line);
+  --ruler-accent: var(--accent-ink);
+  transition: opacity 0.28s var(--ease), visibility 0.28s;
+}
+
+.kl-ruler-wrap[data-ruler-tone="dark"] {
+  --ruler-bg: var(--ink);
+  --ruler-fg: var(--paper);
+  --ruler-border: #f8f5ef33;
+  --ruler-accent: var(--accent);
+}
+
+.kl-ruler-wrap--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.kl-ruler {
+  position: fixed;
+  top: 58px;
+  right: 0;
+  bottom: 0;
+  width: var(--ruler-rail, 52px);
+  z-index: 40;
+  border-left: 1px solid var(--ruler-border);
+  cursor: crosshair;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  transition: border-color 0.25s var(--ease);
+}
+
+.kl-ruler:focus-visible {
+  outline: 2px solid var(--ruler-accent);
+  outline-offset: -3px;
+}
+
+.kl-ruler-frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--ruler-bg) 92%, transparent);
+  transition: background-color 0.25s var(--ease);
+}
+
+.kl-ruler-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.kl-ruler-tick-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+}
+
+.kl-ruler-tick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 1px;
+  display: block;
+  background: var(--ruler-fg);
+  transform-origin: right center;
+  transition: background-color 0.25s var(--ease);
+}
+
+.kl-ruler-pct {
+  position: absolute;
+  top: 0;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ruler-fg);
+  white-space: nowrap;
+  transition: color 0.25s var(--ease);
+}
+
+.kl-ruler-anchor {
+  position: absolute;
+  left: 0;
+  width: 6px;
+  height: 1.5px;
+  background: var(--ruler-fg);
+  opacity: 0.35;
+  transform: translateY(-50%);
+  transition: width 0.2s var(--ease), background-color 0.25s var(--ease), opacity 0.2s;
+}
+
+.kl-ruler-anchor.is-active {
+  width: 10px;
+  background: var(--ruler-accent);
+  opacity: 0.95;
+}
+
+.kl-ruler-active-vert-wrap {
+  position: absolute;
+  top: 0;
+  left: 5px;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.kl-ruler-active-vert {
+  display: block;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ruler-fg);
+  line-height: 1;
+  transition: color 0.25s var(--ease);
+}
+
+.kl-ruler-bracket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kl-ruler-bracket-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ruler-fg);
+}
+
+.kl-ruler-bracket-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  display: block;
+  background: var(--ruler-fg);
+  opacity: 0.45;
+}
+
+.kl-ruler-bracket-edge--top {
+  top: 0;
+}
+
+.kl-ruler-bracket-edge--bottom {
+  bottom: 0;
+}
+
+.kl-ruler-needle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kl-ruler-needle-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  display: block;
+  background: var(--ruler-accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.kl-ruler-readout {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ruler-accent);
+  display: inline-flex;
+  align-items: center;
+}
+
+.ruler-digits {
+  height: 1em;
+  line-height: 1;
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.ruler-digit-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.ruler-digit-col > span {
+  height: 1em;
+  display: block;
+}
+
+.kl-ruler-unit {
+  margin-left: 1px;
+}
+
+.kl-ruler-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kl-ruler-ghost-bar {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--ruler-fg);
+}
+
+.kl-ruler-map {
+  position: fixed;
+  top: 58px;
+  right: var(--ruler-rail, 52px);
+  bottom: 0;
+  width: 176px;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(10px);
+  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
+}
+
+.kl-ruler-map--open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.kl-ruler-map-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--ruler-bg) 95%, transparent) 0%,
+    color-mix(in srgb, var(--ruler-bg) 86%, transparent) 62%,
+    transparent 100%
+  );
+  transition: background 0.25s var(--ease);
+}
+
+.kl-ruler-map-link {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 12px;
+  font-family: var(--display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ruler-fg);
+  opacity: 0.72;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.18s, color 0.18s, transform 0.2s var(--ease);
+}
+
+.kl-ruler-map-tick {
+  width: 10px;
+  height: 1px;
+  display: block;
+  background: currentColor;
+  transition: width 0.2s var(--ease);
+}
+
+.kl-ruler-map-link:hover,
+.kl-ruler-map-link:focus-visible,
+.kl-ruler-map-link.is-active {
+  opacity: 1;
+  color: var(--ruler-accent);
+}
+
+.kl-ruler-map-link:focus-visible {
+  outline: 2px solid var(--ruler-accent);
+  outline-offset: 2px;
+}
+
+.kl-ruler-map-link:hover .kl-ruler-map-tick,
+.kl-ruler-map-link:focus-visible .kl-ruler-map-tick,
+.kl-ruler-map-link.is-active .kl-ruler-map-tick {
+  width: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-ruler-map {
+    transform: none;
   }
 }

@@ -16,8 +16,14 @@ export function ArticlesSection({
   const countWord = articles.length === 1 ? copy.countSingle : copy.countPlural;
 
   return (
-    <section id="articles" className="kl-writing" aria-labelledby="kl-articles-title">
-      <div className="kl-section-head">
+    <section
+      id="articles"
+      data-choreo="true"
+      className="kl-writing"
+      aria-labelledby="kl-articles-title"
+    >
+      <span className="kl-choreo-rule" data-draw-rule="true" aria-hidden="true" />
+      <div className="kl-section-head" data-draw-eyebrow="true">
         <h2 id="kl-articles-title" className="kl-label" style={{ margin: 0 }}>
           {copy.sectionTitle}
         </h2>
@@ -28,9 +34,11 @@ export function ArticlesSection({
       </div>
 
       {articles.length === 0 ? (
-        <p className="kl-empty">{copy.emptyNotice}</p>
+        <p className="kl-empty" data-reveal="true">
+          {copy.emptyNotice}
+        </p>
       ) : (
-        <ul className="kl-rows" style={{ marginTop: '24px' }}>
+        <ul className="kl-rows" data-reveal="true" style={{ marginTop: '24px' }}>
           {articles.map((article) => (
             <li key={article.slug}>
               <a

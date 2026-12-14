@@ -33,7 +33,7 @@ export function ArticleReader({
 
   if (!article) {
     return (
-      <main className="kl-article">
+      <main id="kl-main" className="kl-article">
         <button type="button" className="kl-article-back" onClick={onBack}>
           {copy.backHome}
         </button>
@@ -76,7 +76,7 @@ export function ArticleReader({
   }
 
   return (
-    <main className="kl-article">
+    <main id="kl-main" className="kl-article">
       <button type="button" className="kl-article-back" onClick={onBack}>
         {copy.backToAll}
       </button>

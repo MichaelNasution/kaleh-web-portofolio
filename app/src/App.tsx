@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { Lang, ProjectItem } from './data/types';
 import { articlesData, getPublishedArticles } from './data/articles';
 import { profileData } from './data/profile';
 import { useLenisScroll } from './hooks/useLenisScroll';
+import { useScrollChoreo } from './hooks/useScrollChoreo';
+import { refreshAnimeScrollObservers } from './lib/scrollEngine';
 import { Navbar, type NavSection } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { StatementSection } from './components/StatementSection';
@@ -16,6 +17,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MobileDock, type DockTab } from './components/MobileDock';
 import { ProjectDrawer } from './components/ProjectDrawer';
+import { ScrollRuler } from './components/ScrollRuler';
 
 function readArticleSlugFromLocation(): string | null {
   const pathMatch = window.location.pathname.match(/\/articles\/([^/?#]+)/);
@@ -46,6 +48,8 @@ export function App() {
 
   const isOverlayOpen = menuOpen || selectedProject !== null;
   const lenisRef = useLenisScroll(isOverlayOpen);
+
+  useScrollChoreo(`${articleSlug ?? 'home'}-${lang}-${hasArticles ? '1' : '0'}`);
 
   // Sinkronkan atribut lang & judul tab browser
   useEffect(() => {
@@ -162,7 +166,7 @@ export function App() {
         }
         setArticleSlug(null);
         window.requestAnimationFrame(() => {
-          ScrollTrigger.refresh();
+          refreshAnimeScrollObservers();
           scrollToElement(sectionId);
         });
         return;
@@ -220,10 +224,10 @@ export function App() {
           onOpenArticle={openArticle}
         />
       ) : (
-        <main>
+        <main id="kl-main">
           <HeroSection lang={lang} onNavigateSection={navigateToSection} />
           <StatementSection lang={lang} />
-          <AboutStepsSection lang={lang} />
+          <AboutStepsSection lang={lang} lenisRef={lenisRef} />
           <IntroSection lang={lang} />
           <ProjectsSection lang={lang} onSelectProject={setSelectedProject} />
           <ArticlesSection
@@ -239,6 +243,14 @@ export function App() {
         lang={lang}
         hasArticles={hasArticles}
         onNavigateSection={navigateToSection}
+      />
+
+      <ScrollRuler
+        lang={lang}
+        lenisRef={lenisRef}
+        hasArticles={hasArticles}
+        hidden={isOverlayOpen}
+        articleSlug={articleSlug}
       />
 
       <MobileDock

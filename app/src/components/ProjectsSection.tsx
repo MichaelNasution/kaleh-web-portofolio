@@ -1,9 +1,11 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { animate, stagger } from 'animejs';
 import { Download } from 'lucide-react';
 import type { Lang, ProjectItem } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
+import { refreshAnimeScrollObservers } from '../lib/scrollEngine';
 
 interface ProjectsSectionProps {
   lang: Lang;
@@ -15,6 +17,48 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [hoveredProject, setHoveredProject] = useState<ProjectItem | null>(null);
   const [previewPos, setPreviewPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const rowsRef = useRef<HTMLUListElement | null>(null);
+  const filterMountedRef = useRef(false);
+
+  useEffect(() => {
+    if (!filterMountedRef.current) {
+      filterMountedRef.current = true;
+      return;
+    }
+
+    refreshAnimeScrollObservers();
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const list = rowsRef.current;
+    if (!list) return;
+    const items = Array.from(list.querySelectorAll<HTMLElement>(':scope > li'));
+    if (!items.length) return;
+
+    const anim = animate(items, {
+      opacity: [0.4, 1],
+      translateY: [8, 0],
+      duration: 320,
+      delay: stagger(28),
+      ease: 'outCubic',
+      onComplete: () => {
+        for (const item of items) {
+          item.style.opacity = '';
+          item.style.transform = '';
+        }
+      },
+    });
+
+    return () => {
+      anim.revert();
+      for (const item of items) {
+        item.style.opacity = '';
+        item.style.transform = '';
+      }
+    };
+  }, [activeCategory]);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -33,10 +77,11 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
     const previewWidth = 300;
     const previewHeight = 280;
     const offset = 24;
+    const rightPad = document.documentElement.dataset.ruler ? 72 : 16;
     let x = event.clientX + offset;
     let y = event.clientY - previewHeight / 2;
 
-    if (x + previewWidth > window.innerWidth - 16) {
+    if (x + previewWidth > window.innerWidth - rightPad) {
       x = event.clientX - previewWidth - offset;
     }
     if (y < 76) {
@@ -49,8 +94,14 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
   };
 
   return (
-    <section id="work" className="kl-work" aria-labelledby="kl-work-title">
-      <div className="kl-section-head">
+    <section
+      id="work"
+      data-choreo="true"
+      className="kl-work"
+      aria-labelledby="kl-work-title"
+    >
+      <span className="kl-choreo-rule" data-draw-rule="true" aria-hidden="true" />
+      <div className="kl-section-head" data-draw-eyebrow="true">
         <h2 id="kl-work-title" className="kl-label" style={{ margin: 0 }}>
           {copy.sectionTitle} ({projectsData.length})
         </h2>
@@ -60,8 +111,8 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
         </span>
       </div>
 
-      <div className="kl-work-grid">
-        <div className="kl-filters" role="group" aria-label={copy.filterAria}>
+      <div className="kl-work-grid" data-reveal-group="true">
+        <div className="kl-filters" data-reveal="true" role="group" aria-label={copy.filterAria}>
           <button
             type="button"
             aria-pressed={activeCategory === 'ALL'}
@@ -103,11 +154,12 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
           </div>
         </div>
 
-        <div>
+        <div data-reveal="true">
           {filteredProjects.length === 0 ? (
             <p className="kl-empty">{copy.emptyFilter}</p>
           ) : (
             <ul
+              ref={rowsRef}
               className="kl-rows"
               onMouseLeave={() => setHoveredProject(null)}
             >
@@ -157,7 +209,7 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
         </div>
       </div>
 
-      <div className="kl-total-bar">
+      <div className="kl-total-bar" data-reveal="true">
         <div className="kl-total">
           <span className="kl-label">{copy.totalLabel}</span>
           <strong>{String(filteredProjects.length).padStart(2, '0')}</strong>

@@ -1,4 +1,5 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createTimeline, onScroll } from 'animejs';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
@@ -12,7 +13,66 @@ const delayStyle = (delay: string) => ({ '--d': delay }) as CSSProperties;
 
 export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
   const copy = uiCopy[lang].hero;
+  const heroRef = useRef<HTMLElement | null>(null);
   const [colored, setColored] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const titleEl = heroEl.querySelector<HTMLElement>('.kl-hero-title--desktop');
+    const doodlesEl = heroEl.querySelector<HTMLElement>('.kl-doodles');
+    if (!titleEl && !doodlesEl) return;
+
+    const tl = createTimeline({
+      autoplay: onScroll({
+        target: heroEl,
+        enter: { container: 'top', target: 'top' },
+        leave: { container: 'top', target: 'bottom' },
+        sync: 0.35,
+      }),
+    });
+
+    if (titleEl) {
+      tl.add(
+        titleEl,
+        {
+          translateY: [0, -56],
+          opacity: [1, 0.32],
+          ease: 'linear',
+        },
+        0
+      );
+    }
+
+    if (doodlesEl) {
+      tl.add(
+        doodlesEl,
+        {
+          translateY: [0, -34],
+          opacity: [1, 0.25],
+          ease: 'linear',
+        },
+        0
+      );
+    }
+
+    return () => {
+      tl.revert();
+      if (titleEl) {
+        titleEl.style.transform = '';
+        titleEl.style.opacity = '';
+      }
+      if (doodlesEl) {
+        doodlesEl.style.transform = '';
+        doodlesEl.style.opacity = '';
+      }
+    };
+  }, []);
 
   // Ulangi 4 set agar animasi marquee -50% selalu mulus di layar lebar.
   const filmFrames = [
@@ -25,7 +85,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
   const toggleColor = () => setColored((prev) => !prev);
 
   return (
-    <section id="home" className="kl-hero" aria-label={copy.sectionAria}>
+    <section id="home" ref={heroRef} className="kl-hero" aria-label={copy.sectionAria}>
       <div className="kl-doodles" aria-hidden="true">
         {/* Left AI/code sketch doodle */}
         <svg className="kl-doodle kl-doodle--left" viewBox="0 0 220 260" fill="none">
@@ -343,10 +403,19 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
             <span style={{ fontSize: '10px' }}>{copy.cardBadge}</span>
           </div>
           <div className="kl-idcard-photo">
-            <div className="kl-idcard-print" aria-hidden="true" />
+            <div className="kl-idcard-print" aria-hidden="true">
+              <img
+                src="/images/fx3-camera.png"
+                alt=""
+                className="kl-idcard-camera"
+                width={480}
+                height={375}
+              />
+            </div>
             <img
               src={profileData.photoSrc}
               alt={profileData.photoAlt[lang]}
+              className="kl-idcard-portrait"
               width={96}
               height={120}
             />

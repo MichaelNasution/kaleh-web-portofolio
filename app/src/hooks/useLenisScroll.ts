@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { createTimer } from 'animejs';
+import { notifyAnimeScrollContainers } from '../lib/scrollEngine';
 
 /**
- * Integrasi Lenis + GSAP ScrollTrigger sesuai spesifikasi:
- * durasi 1.2s, smoothWheel true, wheelMultiplier 1, touchMultiplier 2.
+ * Integrasi Lenis (lerp 0.12) dengan loop RAF Anime.js createTimer()
+ * agar seluruh ScrollObserver Anime.js tersinkronisasi per-frame.
  * Menonaktifkan smooth scroll secara otomatis saat prefers-reduced-motion aktif
  * atau saat drawer/menu fullscreen mengunci scroll halaman.
  */
@@ -21,28 +19,25 @@ export function useLenisScroll(locked: boolean) {
     }
 
     const lenis = new Lenis({
-      duration: 1.2,
+      lerp: 0.12,
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
 
     lenisRef.current = lenis;
+    lenis.on('scroll', notifyAnimeScrollContainers);
 
-    const onScroll = () => {
-      ScrollTrigger.update();
-    };
-    lenis.on('scroll', onScroll);
-
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+    const ticker = createTimer({
+      autoplay: true,
+      onUpdate: () => {
+        lenis.raf(performance.now());
+      },
+    });
 
     return () => {
-      gsap.ticker.remove(onTick);
-      lenis.off('scroll', onScroll);
+      ticker.revert();
+      lenis.off('scroll', notifyAnimeScrollContainers);
       lenis.destroy();
       lenisRef.current = null;
     };

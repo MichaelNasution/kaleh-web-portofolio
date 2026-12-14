@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import type Lenis from 'lenis';
+import { animate, onScroll, stagger } from 'animejs';
 import { CodeXml, Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
 import type { Lang, SocialLink } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { resumeData } from '../data/resume';
-
-gsap.registerPlugin(ScrollTrigger);
+import { easeOutExpo } from '../lib/scrollEngine';
 
 interface AboutStepsSectionProps {
   lang: Lang;
+  lenisRef?: MutableRefObject<Lenis | null>;
 }
 
 const STEP_COUNT = 5;
@@ -28,7 +28,7 @@ function SocialIcon({ kind }: { kind: SocialLink['icon'] }) {
   }
 }
 
-export function AboutStepsSection({ lang }: AboutStepsSectionProps) {
+export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState(0);
   const copy = uiCopy[lang].about;
@@ -39,25 +39,69 @@ export function AboutStepsSection({ lang }: AboutStepsSectionProps) {
     const el = sectionRef.current;
     if (!el) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
+    const observer = onScroll({
+      target: el,
+      enter: { container: 'top', target: 'top' },
+      leave: { container: 'bottom', target: 'bottom' },
+      sync: true,
       onUpdate: (self) => {
         if (window.innerWidth <= 767) return;
         const nextIndex = Math.min(
           STEP_COUNT - 1,
           Math.floor(self.progress * STEP_COUNT)
         );
-        setActiveStep(nextIndex);
+        setActiveStep((prev) => (prev === nextIndex ? prev : nextIndex));
+      },
+      onLeaveForward: () => {
+        if (window.innerWidth <= 767) return;
+        setActiveStep(STEP_COUNT - 1);
+      },
+      onLeaveBackward: () => {
+        if (window.innerWidth <= 767) return;
+        setActiveStep(0);
       },
     });
 
     return () => {
-      trigger.kill();
+      observer.revert();
     };
   }, []);
+
+  useEffect(() => {
+    if (window.innerWidth <= 767) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const root = sectionRef.current;
+    if (!root) return;
+    const items = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        '.kl-step--active .kl-step-list li, .kl-step--active .kl-chip, .kl-step--active .kl-step-meta li'
+      )
+    );
+    if (!items.length) return;
+
+    const anim = animate(items, {
+      opacity: [0.35, 1],
+      translateY: [10, 0],
+      duration: 420,
+      delay: stagger(32),
+      ease: 'outCubic',
+      onComplete: () => {
+        for (const item of items) {
+          item.style.opacity = '';
+          item.style.transform = '';
+        }
+      },
+    });
+
+    return () => {
+      anim.revert();
+      for (const item of items) {
+        item.style.opacity = '';
+        item.style.transform = '';
+      }
+    };
+  }, [activeStep, lang]);
 
   const jumpToStep = (index: number) => {
     setActiveStep(index);
@@ -71,6 +115,14 @@ export function AboutStepsSection({ lang }: AboutStepsSectionProps) {
     const targetY = sectionTop + scrollable * targetProgress;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (lenisRef?.current && !reduced) {
+      lenisRef.current.scrollTo(targetY, {
+        duration: 1.0,
+        easing: easeOutExpo,
+      });
+      return;
+    }
+
     window.scrollTo({
       top: targetY,
       behavior: reduced ? 'auto' : 'smooth',

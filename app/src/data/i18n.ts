@@ -126,6 +126,20 @@ export interface UiCopy {
     projects: string;
     articles: string;
   };
+  ruler: {
+    scrollbarAria: string;
+    sectionsAria: string;
+    jumpToPrefix: string;
+    sections: {
+      home: string;
+      statement: string;
+      about: string;
+      intro: string;
+      work: string;
+      articles: string;
+      contact: string;
+    };
+  };
 }
 
 export const uiCopy: Record<Lang, UiCopy> = {
@@ -256,6 +270,20 @@ export const uiCopy: Record<Lang, UiCopy> = {
       projects: 'Proyek',
       articles: 'Artikel',
     },
+    ruler: {
+      scrollbarAria: 'Posisi gulir halaman',
+      sectionsAria: 'Navigasi bagian halaman',
+      jumpToPrefix: 'Lompat ke',
+      sections: {
+        home: 'BERANDA',
+        statement: 'PERNYATAAN',
+        about: 'TENTANG',
+        intro: 'PENGANTAR',
+        work: 'PROYEK',
+        articles: 'ARTIKEL',
+        contact: 'KONTAK',
+      },
+    },
   },
   en: {
     nav: {
@@ -383,6 +411,20 @@ export const uiCopy: Record<Lang, UiCopy> = {
       home: 'Home',
       projects: 'Projects',
       articles: 'Articles',
+    },
+    ruler: {
+      scrollbarAria: 'Page scroll position',
+      sectionsAria: 'Page sections',
+      jumpToPrefix: 'Jump to',
+      sections: {
+        home: 'HOME',
+        statement: 'STATEMENT',
+        about: 'ABOUT',
+        intro: 'INTRO',
+        work: 'PROJECTS',
+        articles: 'ARTICLES',
+        contact: 'CONTACT',
+      },
     },
   },
 };
