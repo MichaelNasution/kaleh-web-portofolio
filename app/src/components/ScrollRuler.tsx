@@ -19,6 +19,8 @@ import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import {
   NAV_H,
+  RULER_MAP_INSET,
+  RULER_OPEN_W,
   RULER_RAIL_W,
   clamp01,
   easeOutExpo,
@@ -27,6 +29,7 @@ import {
   rulerMap,
   rulerZoom,
 } from '../lib/scrollEngine';
+import { BlockShaderRenderer } from '../lib/blockShader';
 
 type RulerMode = 'full' | 'static' | null;
 
@@ -65,11 +68,11 @@ const RULER_CFG = {
   railW: RULER_RAIL_W,
   minorPct: 1,
   labelPct: 5,
-  minorLen: 7,
-  majorLen: 14,
-  minorAlpha: 0.34,
-  majorAlpha: 0.8,
-  labelAlpha: 0.65,
+  minorLen: 9,
+  majorLen: 16,
+  minorAlpha: 0.64,
+  majorAlpha: 0.94,
+  labelAlpha: 0.82,
   velRadius: 180,
   velMax: 0.55,
   yieldPad: 20,
@@ -112,8 +115,8 @@ export function ScrollRuler({
   const [activeSectionId, setActiveSectionId] = useState<string>('home');
 
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const glassRef = useRef<HTMLDivElement | null>(null);
-  const frostRef = useRef<HTMLDivElement | null>(null);
+  const shaderCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const shaderRef = useRef<BlockShaderRenderer | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
   const needleRef = useRef<HTMLDivElement | null>(null);
@@ -156,9 +159,42 @@ export function ScrollRuler({
     ghostDark: false,
     vertDark: false,
     bracketDark: false,
+    lastZoomQ: -1,
+    shaderTime: 0,
+    shaderVel: 0,
+    shaderPtrActive: false,
+    shaderPtrY: 0,
+    pointerBlend: 0,
+    lastStaticSig: '',
   });
 
   stateRef.current.geom = geom;
+
+  const isDocReady = geom.docH > 0;
+
+  // Inisialisasi WebGL/2D block shader renderer sekali per siklus aktif ruler
+  useEffect(() => {
+    if (!mode || !isDocReady) return;
+    const canvas = shaderCanvasRef.current;
+    if (!canvas) return;
+    const renderer = new BlockShaderRenderer(canvas);
+    shaderRef.current = renderer;
+
+    return () => {
+      renderer.dispose();
+      if (shaderRef.current === renderer) {
+        shaderRef.current = null;
+      }
+    };
+  }, [mode, isDocReady]);
+
+  // Sinkronkan ukuran kanvas shader agar balok tetap 1:1 tanpa distorsi aspek
+  useEffect(() => {
+    if (!mode || !geom.vh || !shaderRef.current) return;
+    const railH = Math.max(1, geom.vh - NAV_H);
+    shaderRef.current.resize(RULER_OPEN_W, railH, window.devicePixelRatio || 1);
+    stateRef.current.lastStaticSig = '';
+  }, [mode, geom.vh, geom.vw]);
 
   // 1. Deteksi desktop pointer halus & preferensi reduced motion
   useEffect(() => {
@@ -197,13 +233,16 @@ export function ScrollRuler({
   }, []);
 
   useEffect(() => {
-    if (!hidden) return;
+    if (!hidden && mode) return;
     window.clearTimeout(stateRef.current.zoomTimer);
     stateRef.current.zoomIntent = false;
     stateRef.current.ghostActive = false;
+    stateRef.current.shaderPtrActive = false;
+    stateRef.current.pointerBlend = 0;
+    shaderCanvasRef.current?.style.removeProperty('opacity');
     rulerZoom.dragging = false;
     setMapOpen(false);
-  }, [hidden]);
+  }, [hidden, mode]);
 
   // 2. Sinkronkan dataset <html> untuk menyembunyikan scrollbar OS & menyisakan ruang rail 52px
   useEffect(() => {
@@ -373,6 +412,9 @@ export function ScrollRuler({
     stateRef.current.ghostDark = false;
     stateRef.current.vertDark = false;
     stateRef.current.bracketDark = false;
+    stateRef.current.lastZoomQ = -1;
+    stateRef.current.shaderVel = 0;
+    stateRef.current.lastStaticSig = '';
 
     const scrollObs = onScroll({
       target: document.body,
@@ -402,6 +444,9 @@ export function ScrollRuler({
         st.lastY = scrollY;
         st.vel += (rawVel - st.vel) * (1 - Math.exp(-6 * dt));
 
+        const map = rulerMap(vh, RULER_CFG.edgePad);
+        const drift = map.drift(progress);
+
         // Posisi batas atas footer gelap relatif terhadap top rail (NAV_H)
         const footerTopLocal = footerEl
           ? footerEl.getBoundingClientRect().top - NAV_H
@@ -421,9 +466,6 @@ export function ScrollRuler({
             setActiveSectionId(nextId);
           }
         }
-
-        const map = rulerMap(vh, RULER_CFG.edgePad);
-        const drift = map.drift(progress);
 
         if (stripRef.current) {
           stripRef.current.style.transform = `translate3d(0, ${-scrollY + drift}px, 0)`;
@@ -466,7 +508,7 @@ export function ScrollRuler({
           }
         }
 
-        // Satu sumber kebenaran progres morph/fade (zoomP) untuk kaca, bracket, tick, anchor, & label minimap
+        // Sinkronkan shader, bracket, tick, anchor, dan label minimap dengan zoomP.
         if (isFull) {
           rulerZoom.target = st.zoomIntent || rulerZoom.dragging ? 1 : 0;
           rulerZoom.p +=
@@ -478,12 +520,67 @@ export function ScrollRuler({
           rulerZoom.p = rulerZoom.target;
         }
         const zoomP = rulerZoom.p;
-
-        if (glassRef.current) {
-          glassRef.current.style.opacity = String(zoomP);
+        const zoomQ = Math.round(zoomP * 200) / 200;
+        if (zoomQ !== st.lastZoomQ) {
+          st.lastZoomQ = zoomQ;
+          wrapRef.current?.style.setProperty('--zoom-p', zoomQ.toFixed(3));
         }
-        if (frostRef.current) {
-          frostRef.current.style.opacity = String(1 - zoomP);
+
+        // Fokus keyboard boleh membuka minimap tanpa menampilkan blok dekoratif.
+        const shaderTarget = st.shaderPtrActive && (st.zoomIntent || rulerZoom.dragging) ? 1 : 0;
+        if (st.pointerBlend !== shaderTarget) {
+          const blend = isFull ? 1 - Math.exp(-10 * dt) : 1;
+          st.pointerBlend += (shaderTarget - st.pointerBlend) * blend;
+          if (Math.abs(shaderTarget - st.pointerBlend) < 0.005) st.pointerBlend = shaderTarget;
+          if (shaderCanvasRef.current) {
+            shaderCanvasRef.current.style.opacity = String(st.pointerBlend);
+          }
+        }
+
+        if (shaderRef.current && st.pointerBlend > 0) {
+          const velTarget = isFull ? clamp01(Math.abs(st.vel) / 2200) : 0;
+          st.shaderVel += (velTarget - st.shaderVel) * (1 - Math.exp(-7 * dt));
+          if (velTarget === 0 && st.shaderVel < 0.002) st.shaderVel = 0;
+
+          if (isFull) {
+            // Integrasikan kecepatan per frame agar perubahan scroll tidak melompati fase.
+            st.shaderTime += dt * (0.075 + 0.095 * st.shaderVel);
+          }
+
+          const revealPx = RULER_RAIL_W + zoomP * RULER_MAP_INSET;
+          const footerNormTop = clamp01(footerTopLocal / Math.max(1, map.railH));
+          const needleNormY = clamp01(needleY / Math.max(1, map.railH));
+          const pointerNormY = clamp01(st.shaderPtrY / Math.max(1, map.railH));
+
+          if (isFull) {
+            shaderRef.current.render({
+              time: st.shaderTime,
+              revealPx,
+              zoomP,
+              scrollProgress: progress,
+              velocity: st.shaderVel,
+              needleNormY,
+              pointerNormY,
+              pointerActive: st.pointerBlend,
+              footerNormTop,
+            });
+          } else {
+            const sig = `${revealPx.toFixed(1)}|${progress.toFixed(4)}|${footerNormTop.toFixed(3)}`;
+            if (sig !== st.lastStaticSig) {
+              st.lastStaticSig = sig;
+              shaderRef.current.render({
+                time: 0,
+                revealPx,
+                zoomP,
+                scrollProgress: progress,
+                velocity: 0,
+                needleNormY,
+                pointerNormY: needleNormY,
+                pointerActive: 0,
+                footerNormTop,
+              });
+            }
+          }
         }
 
         if (bracketRef.current) {
@@ -526,7 +623,7 @@ export function ScrollRuler({
 
             if (isFull) {
               const localP = clamp01((zoomP - i * 0.025) / 0.78);
-              const shiftX = (1 - localP) * 12;
+              const shiftX = (1 - zoomP) * RULER_MAP_INSET;
               linkEl.style.opacity = String(localP * targetAlpha);
               linkEl.style.transform = `translate3d(${shiftX.toFixed(2)}px, -50%, 0)`;
             } else {
@@ -682,6 +779,7 @@ export function ScrollRuler({
 
   const scheduleZoom = useCallback((open: boolean) => {
     const st = stateRef.current;
+    st.shaderPtrActive = open;
     window.clearTimeout(st.zoomTimer);
     st.zoomTimer = window.setTimeout(
       () => {
@@ -843,13 +941,26 @@ export function ScrollRuler({
       onFocusCapture={handleWrapFocusCapture}
       onBlurCapture={handleWrapBlurCapture}
     >
-      <div ref={glassRef} className="kl-ruler-glass" aria-hidden="true" />
+      <canvas
+        ref={shaderCanvasRef}
+        className="kl-ruler-shader"
+        style={{ width: RULER_OPEN_W }}
+        aria-hidden="true"
+      />
 
       {sections.length > 0 && (
         <nav
           className={`kl-ruler-map${mapOpen ? ' kl-ruler-map--open' : ''}`}
           aria-label={copy.sectionsAria}
           onPointerEnter={() => scheduleZoom(true)}
+          onPointerMove={(event) => {
+            const st = stateRef.current;
+            const map = rulerMap(st.geom.vh, RULER_CFG.edgePad);
+            st.shaderPtrY = Math.max(
+              0,
+              Math.min(map.railH, event.clientY - NAV_H)
+            );
+          }}
           onPointerLeave={() => {
             if (!rulerZoom.dragging) {
               scheduleZoom(false);
@@ -868,7 +979,7 @@ export function ScrollRuler({
                 href={`#${sec.id}`}
                 tabIndex={hidden ? -1 : 0}
                 className={`kl-ruler-map-link${isActive ? ' is-active' : ''}`}
-                style={{ top: `${topY}px` }}
+                style={{ top: `${topY}px`, paddingRight: RULER_MAP_INSET }}
                 aria-current={isActive ? 'location' : undefined}
                 aria-label={`${copy.jumpToPrefix} ${sec.label}`}
                 onPointerEnter={() => {
@@ -950,6 +1061,7 @@ export function ScrollRuler({
                 const ratio = clamp01((clampedY - map.base) / map.span);
                 st.ghostActive = true;
                 st.ghostY = clampedY;
+                st.shaderPtrY = clampedY;
 
                 if (rulerZoom.dragging) {
                   st.dragMoved = Math.max(
@@ -979,8 +1091,6 @@ export function ScrollRuler({
         onPointerUp={isFull ? (e) => endDrag(e.clientX, e.clientY) : undefined}
         onPointerCancel={isFull ? (e) => endDrag(e.clientX, e.clientY) : undefined}
       >
-        <div ref={frostRef} className="kl-ruler-frost" aria-hidden="true" />
-
         <div
           ref={stripRef}
           className="kl-ruler-strip"

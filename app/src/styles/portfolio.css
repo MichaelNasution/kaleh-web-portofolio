@@ -2446,6 +2446,17 @@ html[data-ruler] .kl-doodle--right {
   right: calc(3vw + var(--ruler-rail, 0px));
 }
 
+/* Fade the moving filmstrip before it crosses the scale. */
+html[data-ruler] .kl-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(var(--ruler-rail, 52px) + 24px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to left, var(--paper) 12px, transparent);
+}
+
 .kl-ruler-wrap {
   --el-fg: var(--ink);
   --el-accent: var(--accent-ink);
@@ -2465,41 +2476,26 @@ html[data-ruler] .kl-doodle--right {
   pointer-events: none;
 }
 
-.kl-ruler-glass {
+.kl-ruler-shader {
   position: fixed;
+  opacity: 0;
   top: 58px;
   right: 0;
   bottom: 0;
-  width: 212px;
+  height: calc(100vh - 58px);
   z-index: 39;
   pointer-events: none;
-  opacity: 0;
-  will-change: opacity;
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  backdrop-filter: blur(14px) saturate(1.15);
-  background: rgba(248, 245, 239, 0.18);
-  -webkit-mask-image: linear-gradient(
+  display: block;
+  /* Keep the fade under the scale fixed while the shader expands to the left. */
+  --ruler-mask: linear-gradient(
     to left,
-    black 0%,
-    black 18%,
-    rgba(0, 0, 0, 0.82) 34%,
-    rgba(0, 0, 0, 0.58) 50%,
-    rgba(0, 0, 0, 0.34) 65%,
-    rgba(0, 0, 0, 0.16) 78%,
-    rgba(0, 0, 0, 0.05) 90%,
-    transparent 100%
+    transparent 5px,
+    rgb(0 0 0 / 10%) 16px,
+    rgb(0 0 0 / 42%) 26px,
+    black 44px
   );
-  mask-image: linear-gradient(
-    to left,
-    black 0%,
-    black 18%,
-    rgba(0, 0, 0, 0.82) 34%,
-    rgba(0, 0, 0, 0.58) 50%,
-    rgba(0, 0, 0, 0.34) 65%,
-    rgba(0, 0, 0, 0.16) 78%,
-    rgba(0, 0, 0, 0.05) 90%,
-    transparent 100%
-  );
+  -webkit-mask-image: var(--ruler-mask);
+  mask-image: var(--ruler-mask);
 }
 
 .kl-ruler {
@@ -2518,32 +2514,6 @@ html[data-ruler] .kl-doodle--right {
 .kl-ruler:focus-visible {
   outline: 2px solid var(--el-accent);
   outline-offset: -3px;
-}
-
-.kl-ruler-frost {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  will-change: opacity;
-  -webkit-backdrop-filter: blur(8px) saturate(1.1);
-  backdrop-filter: blur(8px) saturate(1.1);
-  background: rgba(248, 245, 239, 0.14);
-  -webkit-mask-image: linear-gradient(
-    to left,
-    black 0%,
-    black 18%,
-    rgba(0, 0, 0, 0.68) 46%,
-    rgba(0, 0, 0, 0.28) 74%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to left,
-    black 0%,
-    black 18%,
-    rgba(0, 0, 0, 0.68) 46%,
-    rgba(0, 0, 0, 0.28) 74%,
-    transparent 100%
-  );
 }
 
 .kl-ruler-strip {
@@ -2582,6 +2552,7 @@ html[data-ruler] .kl-doodle--right {
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--el-fg);
+  text-shadow: 0 0 2px var(--el-shadow), 0 0 4px var(--el-shadow);
   white-space: nowrap;
   transition: color 0.2s ease;
 }
@@ -2624,6 +2595,7 @@ html[data-ruler] .kl-doodle--right {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--el-fg);
+  text-shadow: 0 1px 6px var(--el-shadow);
   line-height: 1;
   transition: color 0.2s ease;
 }
@@ -2677,7 +2649,7 @@ html[data-ruler] .kl-doodle--right {
 .kl-ruler-needle-bar {
   position: absolute;
   top: 0;
-  left: 0;
+  left: calc(18px - var(--zoom-p, 0) * 18px);
   right: 0;
   height: 1px;
   display: block;
@@ -2696,6 +2668,7 @@ html[data-ruler] .kl-doodle--right {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--el-accent);
+  text-shadow: 0 1px 6px var(--el-shadow);
   display: inline-flex;
   align-items: center;
   transition: color 0.2s ease;
@@ -2757,14 +2730,14 @@ html[data-ruler] .kl-doodle--right {
   pointer-events: auto;
 }
 
-.kl-ruler-map-link {
+.kl .kl-ruler-map-link {
   position: absolute;
   right: 0;
-  transform: translate3d(12px, -50%, 0);
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 10px 5px 12px;
+  padding: 5px 0 5px 12px;
   font-family: var(--display);
   font-size: 11px;
   font-weight: 700;
@@ -2775,7 +2748,7 @@ html[data-ruler] .kl-doodle--right {
   cursor: pointer;
   white-space: nowrap;
   will-change: transform, opacity;
-  text-shadow: 0 1px 10px var(--el-shadow);
+  text-shadow: 0 1px 12px var(--el-shadow), 0 0 6px var(--el-shadow), 0 0 2px var(--el-shadow);
   transition: color 0.2s ease;
 }
 
@@ -2787,19 +2760,19 @@ html[data-ruler] .kl-doodle--right {
   transition: width 0.2s var(--ease);
 }
 
-.kl-ruler-map-link:hover,
-.kl-ruler-map-link:focus-visible,
-.kl-ruler-map-link.is-active {
+.kl .kl-ruler-map-link:hover,
+.kl .kl-ruler-map-link:focus-visible,
+.kl .kl-ruler-map-link.is-active {
   color: var(--el-accent);
 }
 
-.kl-ruler-map-link:focus-visible {
+.kl .kl-ruler-map-link:focus-visible {
   outline: 2px solid var(--el-accent);
   outline-offset: 2px;
 }
 
-.kl-ruler-map-link:hover .kl-ruler-map-tick,
-.kl-ruler-map-link:focus-visible .kl-ruler-map-tick,
-.kl-ruler-map-link.is-active .kl-ruler-map-tick {
+.kl .kl-ruler-map-link:hover .kl-ruler-map-tick,
+.kl .kl-ruler-map-link:focus-visible .kl-ruler-map-tick,
+.kl .kl-ruler-map-link.is-active .kl-ruler-map-tick {
   width: 16px;
 }

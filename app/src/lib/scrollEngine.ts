@@ -2,6 +2,9 @@ import { scrollContainers } from 'animejs';
 
 export const NAV_H = 58;
 export const RULER_RAIL_W = 52;
+// Jarak dari rail ke ujung kanan garis setelah setiap label minimap.
+export const RULER_MAP_INSET = 10;
+export const RULER_OPEN_W = RULER_RAIL_W + RULER_MAP_INSET;
 
 export interface RailOccupancySpan {
   top: number;
