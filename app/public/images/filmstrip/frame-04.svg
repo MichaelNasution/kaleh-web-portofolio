@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 256" fill="none">
-  <rect width="420" height="256" fill="#F8F5EF"/>
-  <rect x="24" y="24" width="372" height="208" fill="#140605"/>
-  <rect x="46" y="48" width="180" height="10" fill="#1CB5FF"/>
-  <rect x="46" y="74" width="310" height="8" fill="#F8F5EF" fill-opacity="0.26"/>
-  <rect x="46" y="94" width="268" height="8" fill="#F8F5EF" fill-opacity="0.26"/>
-  <rect x="46" y="114" width="220" height="8" fill="#F8F5EF" fill-opacity="0.18"/>
-  <rect x="46" y="150" width="96" height="28" rx="14" stroke="#F8F5EF" stroke-opacity="0.5"/>
-  <text x="46" y="214" fill="#F8F5EF" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 04 · INFERENCE LOG</text>
+  <rect width="420" height="256" fill="#FDF0D5"/>
+  <rect x="24" y="24" width="372" height="208" fill="#003049"/>
+  <rect x="46" y="48" width="180" height="10" fill="#669BBC"/>
+  <rect x="46" y="74" width="310" height="8" fill="#FDF0D5" fill-opacity="0.26"/>
+  <rect x="46" y="94" width="268" height="8" fill="#FDF0D5" fill-opacity="0.26"/>
+  <rect x="46" y="114" width="220" height="8" fill="#FDF0D5" fill-opacity="0.18"/>
+  <rect x="46" y="150" width="96" height="28" rx="14" stroke="#FDF0D5" stroke-opacity="0.5"/>
+  <text x="46" y="214" fill="#FDF0D5" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 04 · INFERENCE LOG</text>
 </svg>

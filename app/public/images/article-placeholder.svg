@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" fill="none">
-  <rect width="1200" height="640" fill="#EFE9DD"/>
-  <g stroke="#140605" stroke-opacity="0.06">
+  <rect width="1200" height="640" fill="#F5E4C1"/>
+  <g stroke="#003049" stroke-opacity="0.06">
     <path d="M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200M0 560H1200"/>
     <path d="M120 0V640M240 0V640M360 0V640M480 0V640M600 0V640M720 0V640M840 0V640M960 0V640M1080 0V640"/>
   </g>
-  <rect x="96" y="88" width="1008" height="464" rx="6" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.16"/>
-  <rect x="140" y="140" width="160" height="28" rx="14" fill="#1CB5FF" fill-opacity="0.18" stroke="#1CB5FF" stroke-opacity="0.5"/>
-  <text x="164" y="159" fill="#140605" font-family="monospace" font-size="13" font-weight="600">ARTIKEL LOKAL</text>
-  <text x="140" y="264" fill="#140605" font-family="sans-serif" font-size="40" font-weight="800">Ruang Sampul Artikel — kalehh</text>
-  <text x="140" y="314" fill="#140605" fill-opacity="0.6" font-family="monospace" font-size="16">Tambahkan gambar sampul &amp; isi artikel di src/data/articles.ts</text>
-  <path d="M140 448C260 398 380 486 520 426C660 366 800 458 1040 380" stroke="#1CB5FF" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="1040" cy="380" r="6" fill="#140605"/>
+  <rect x="96" y="88" width="1008" height="464" rx="6" fill="#FDF0D5" stroke="#003049" stroke-opacity="0.16"/>
+  <rect x="140" y="140" width="160" height="28" rx="14" fill="#669BBC" fill-opacity="0.18" stroke="#669BBC" stroke-opacity="0.5"/>
+  <text x="164" y="159" fill="#003049" font-family="monospace" font-size="13" font-weight="600">ARTIKEL LOKAL</text>
+  <text x="140" y="264" fill="#003049" font-family="sans-serif" font-size="40" font-weight="800">Ruang Sampul Artikel — kalehh</text>
+  <text x="140" y="314" fill="#003049" fill-opacity="0.6" font-family="monospace" font-size="16">Tambahkan gambar sampul &amp; isi artikel di src/data/articles.ts</text>
+  <path d="M140 448C260 398 380 486 520 426C660 366 800 458 1040 380" stroke="#669BBC" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="1040" cy="380" r="6" fill="#003049"/>
 </svg>

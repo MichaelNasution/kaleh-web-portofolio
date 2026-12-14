@@ -26,15 +26,15 @@ img {
 }
 
 .kl {
-  --ink: #140605;
-  --paper: #f8f5ef;
-  --paper-2: #efe9dd;
-  --muted: #1406058c;
-  --faint: #14060559;
-  --line: #14060524;
-  --grid: #14060512;
-  --accent: #1cb5ff;
-  --accent-ink: #026699;
+  --ink: #003049;
+  --paper: #fdf0d5;
+  --paper-2: #f5e4c1;
+  --muted: #0030498c;
+  --faint: #00304959;
+  --line: #00304924;
+  --grid: #00304912;
+  --accent: #669bbc;
+  --accent-ink: #003049;
   --live: #2fb36b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: clamp(20px, 2.2vw, 32px);
@@ -123,7 +123,7 @@ img {
 .kl-nav {
   z-index: 50;
   padding: 14px var(--gutter);
-  background: #f8f5efd1;
+  background: #fdf0d5d1;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   transition: background-color 0.4s var(--ease), padding 0.4s var(--ease), color 0.3s;
@@ -137,7 +137,7 @@ img {
 .kl-nav--solid {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  background: #f8f5efd1;
+  background: #fdf0d5d1;
   padding-block: 14px;
 }
 
@@ -346,7 +346,7 @@ img {
   top: 57%;
   left: -4%;
   transform: rotate(-2.5deg);
-  box-shadow: 0 30px 60px -30px #14060580;
+  box-shadow: 0 30px 60px -30px #00304980;
 }
 
 .kl-film::before,
@@ -383,7 +383,7 @@ img {
 .kl-film-frame {
   object-fit: cover;
   object-position: top;
-  background: #2a1a18;
+  background: #002235;
   flex-shrink: 0;
   width: 210px;
   height: 128px;
@@ -411,7 +411,7 @@ img {
   font-family: var(--mono);
   color: var(--ink);
   transition: transform 0.6s var(--ease);
-  border: 1px solid #14060540;
+  border: 1px solid #00304940;
   border-radius: 10px;
   padding: 14px;
   font-size: 9px;
@@ -419,7 +419,7 @@ img {
   position: relative;
   transform: rotate(-5deg);
   box-shadow:
-    0 30px 50px -20px #14060573,
+    0 30px 50px -20px #00304973,
     inset 0 2px #ffffff80;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -487,7 +487,7 @@ img {
   width: 100%;
   height: auto;
   transition: filter 0.6s var(--ease);
-  border: 1px solid #1406054d;
+  border: 1px solid #0030494d;
   display: block;
 }
 
@@ -502,7 +502,7 @@ img {
 }
 
 .kl-idcard-row {
-  border-top: 1px solid #1406054d;
+  border-top: 1px solid #0030494d;
   grid-template-columns: 1fr 1fr;
   display: grid;
 }
@@ -513,7 +513,7 @@ img {
 }
 
 .kl-idcard-row > div + div {
-  border-left: 1px solid #1406054d;
+  border-left: 1px solid #0030494d;
 }
 
 .kl-idcard-row small {
@@ -538,7 +538,7 @@ img {
 }
 
 .kl-idcard-row--last {
-  border-bottom: 1px solid #1406054d;
+  border-bottom: 1px solid #0030494d;
 }
 
 /* Hero Footer */
@@ -606,7 +606,7 @@ img {
 }
 
 .kl-doodle-ink > * {
-  stroke: #3b3533;
+  stroke: #003049;
   stroke-width: 1.4px;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -634,7 +634,7 @@ img {
 }
 
 .kl-doodle-note {
-  fill: #3b3533c7;
+  fill: #003049c7;
   opacity: 0;
   animation: kl-fade-in 0.8s var(--ease) var(--d, 0s) forwards;
   font-family: var(--hand);
@@ -877,7 +877,7 @@ img {
 
 .kl-step-list a:hover em,
 .kl-step-list a:hover time {
-  color: #f8f5efa6;
+  color: #fdf0d5a6;
 }
 
 .kl-chips {
@@ -997,7 +997,7 @@ button.kl-chip:hover {
 }
 
 .kl-intro-side p {
-  color: #140605bf;
+  color: #003049bf;
   margin: 0 0 48px;
   font-size: 14px;
   line-height: 1.55;
@@ -1129,7 +1129,7 @@ button.kl-row {
 }
 
 .kl-row:hover .kl-row-muted {
-  color: #f8f5ef99;
+  color: #fdf0d599;
 }
 
 .kl-row-title {
@@ -1148,8 +1148,8 @@ button.kl-row {
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: 999px;
-  background: #1cb5ff1f;
-  border: 1px solid #1cb5ff73;
+  background: #669bbc1f;
+  border: 1px solid #669bbc73;
   color: var(--ink);
   line-height: 1.3;
   transition: color 0.25s, background-color 0.25s, border-color 0.25s;
@@ -1157,7 +1157,7 @@ button.kl-row {
 
 .kl-row:hover .kl-row-featured,
 .kl-row:focus-visible .kl-row-featured {
-  background: #1cb5ff33;
+  background: #669bbc33;
   border-color: var(--accent);
   color: var(--paper);
 }
@@ -1199,7 +1199,7 @@ button.kl-row {
   top: 0;
   left: 0;
   transform: scale(0.85);
-  box-shadow: 0 30px 60px -20px #1406058c;
+  box-shadow: 0 30px 60px -20px #0030498c;
 }
 
 .kl-preview--on {
@@ -1238,7 +1238,7 @@ button.kl-row {
 }
 
 .kl-preview-tags span {
-  border: 1px solid #f8f5ef59;
+  border: 1px solid #fdf0d559;
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 10px;
@@ -1280,7 +1280,7 @@ button.kl-row {
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   animation: kl-fade 0.35s var(--ease);
-  background: #14060573;
+  background: #00304973;
   position: absolute;
   inset: 0;
 }
@@ -1296,7 +1296,7 @@ button.kl-row {
   bottom: 0;
   right: 0;
   overflow-y: auto;
-  box-shadow: -30px 0 80px -30px #14060580;
+  box-shadow: -30px 0 80px -30px #00304980;
 }
 
 @keyframes kl-fade {
@@ -1322,7 +1322,7 @@ button.kl-row {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
-  background: #f8f5efeb;
+  background: #fdf0d5eb;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
@@ -1381,7 +1381,7 @@ button.kl-row {
 .kl-panel-badge {
   border: 1px solid var(--accent);
   color: var(--ink);
-  background: #1cb5ff22;
+  background: #669bbc22;
   border-radius: 999px;
   padding: 2px 9px;
   font-size: 10px;
@@ -1398,7 +1398,7 @@ button.kl-row {
 .kl-panel-media {
   background: var(--ink);
   margin-bottom: 28px;
-  box-shadow: 0 24px 50px -28px #1406058c;
+  box-shadow: 0 24px 50px -28px #0030498c;
 }
 
 .kl-panel-media img {
@@ -1411,7 +1411,7 @@ button.kl-row {
 
 .kl-panel-desc {
   letter-spacing: -0.015em;
-  color: #140605d9;
+  color: #003049d9;
   margin: 0 0 24px;
   font-size: 18px;
   line-height: 1.55;
@@ -1474,7 +1474,7 @@ button.kl-row {
   margin: 0;
   font-size: 15px;
   line-height: 1.55;
-  color: #140605e0;
+  color: #003049e0;
 }
 
 .kl-panel-actions {
@@ -1591,7 +1591,7 @@ button.kl-row {
 
 .kl-article-excerpt {
   letter-spacing: -0.02em;
-  color: #140605bf;
+  color: #003049bf;
   margin: 24px 0 0;
   font-size: clamp(18px, 1.7vw, 22px);
   font-weight: 500;
@@ -1638,7 +1638,7 @@ button.kl-row {
 
 .kl-prose {
   letter-spacing: -0.005em;
-  color: #140605e0;
+  color: #003049e0;
   margin-top: 48px;
   font-size: 18px;
   line-height: 1.7;
@@ -1953,7 +1953,7 @@ button.kl-row {
 }
 
 .kl-footer-cols h4 {
-  color: #f8f5ef73;
+  color: #fdf0d573;
   margin: 0 0 10px;
   font-size: 13px;
   font-weight: 700;
@@ -2002,7 +2002,7 @@ button.kl-row {
 
 .kl-footer-bottom {
   text-transform: uppercase;
-  border-top: 1px solid #f8f5ef33;
+  border-top: 1px solid #fdf0d533;
   justify-content: space-between;
   gap: 20px;
   padding-top: 18px;
@@ -2288,15 +2288,15 @@ button.kl-row {
     width: min(100% - 32px, 360px);
     transition: transform 0.45s var(--ease), opacity 0.3s var(--ease);
     animation: kl-dock-in 0.7s var(--ease) 0.4s backwards;
-    background: #140605e6;
+    background: #003049e6;
     border-radius: 999px;
     padding: 6px;
     display: grid;
     position: fixed;
     transform: translate(-50%);
     box-shadow:
-      0 18px 40px -14px #1406058c,
-      inset 0 0 0 1px #f8f5ef14;
+      0 18px 40px -14px #0030498c,
+      inset 0 0 0 1px #fdf0d514;
   }
 
   .kl-dock--hidden {
@@ -2319,7 +2319,7 @@ button.kl-row {
 
   .kl-dock-item {
     z-index: 1;
-    color: #f8f5ef9e;
+    color: #fdf0d59e;
     height: 44px;
     font: inherit;
     letter-spacing: -0.02em;
@@ -2447,24 +2447,59 @@ html[data-ruler] .kl-doodle--right {
 }
 
 .kl-ruler-wrap {
-  --ruler-bg: var(--paper);
-  --ruler-fg: var(--ink);
-  --ruler-border: var(--line);
-  --ruler-accent: var(--accent-ink);
+  --el-fg: var(--ink);
+  --el-accent: var(--accent-ink);
+  --el-shadow: color-mix(in srgb, var(--paper) 82%, transparent);
   transition: opacity 0.28s var(--ease), visibility 0.28s;
 }
 
-.kl-ruler-wrap[data-ruler-tone="dark"] {
-  --ruler-bg: var(--ink);
-  --ruler-fg: var(--paper);
-  --ruler-border: #f8f5ef33;
-  --ruler-accent: var(--accent);
+.kl-ruler-wrap [data-on-dark="1"] {
+  --el-fg: var(--paper);
+  --el-accent: var(--accent);
+  --el-shadow: color-mix(in srgb, var(--ink) 88%, transparent);
 }
 
 .kl-ruler-wrap--hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.kl-ruler-glass {
+  position: fixed;
+  top: 58px;
+  right: 0;
+  bottom: 0;
+  width: 212px;
+  z-index: 39;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  background: rgba(248, 245, 239, 0.18);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 18%,
+    rgba(0, 0, 0, 0.82) 34%,
+    rgba(0, 0, 0, 0.58) 50%,
+    rgba(0, 0, 0, 0.34) 65%,
+    rgba(0, 0, 0, 0.16) 78%,
+    rgba(0, 0, 0, 0.05) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 18%,
+    rgba(0, 0, 0, 0.82) 34%,
+    rgba(0, 0, 0, 0.58) 50%,
+    rgba(0, 0, 0, 0.34) 65%,
+    rgba(0, 0, 0, 0.16) 78%,
+    rgba(0, 0, 0, 0.05) 90%,
+    transparent 100%
+  );
 }
 
 .kl-ruler {
@@ -2474,16 +2509,14 @@ html[data-ruler] .kl-doodle--right {
   bottom: 0;
   width: var(--ruler-rail, 52px);
   z-index: 40;
-  border-left: 1px solid var(--ruler-border);
   cursor: crosshair;
   overflow: hidden;
   user-select: none;
   touch-action: none;
-  transition: border-color 0.25s var(--ease);
 }
 
 .kl-ruler:focus-visible {
-  outline: 2px solid var(--ruler-accent);
+  outline: 2px solid var(--el-accent);
   outline-offset: -3px;
 }
 
@@ -2491,10 +2524,26 @@ html[data-ruler] .kl-doodle--right {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  background: color-mix(in srgb, var(--ruler-bg) 92%, transparent);
-  transition: background-color 0.25s var(--ease);
+  will-change: opacity;
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  background: rgba(248, 245, 239, 0.14);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 18%,
+    rgba(0, 0, 0, 0.68) 46%,
+    rgba(0, 0, 0, 0.28) 74%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 18%,
+    rgba(0, 0, 0, 0.68) 46%,
+    rgba(0, 0, 0, 0.28) 74%,
+    transparent 100%
+  );
 }
 
 .kl-ruler-strip {
@@ -2519,9 +2568,9 @@ html[data-ruler] .kl-doodle--right {
   right: 0;
   height: 1px;
   display: block;
-  background: var(--ruler-fg);
+  background: var(--el-fg);
   transform-origin: right center;
-  transition: background-color 0.25s var(--ease);
+  transition: background-color 0.2s ease;
 }
 
 .kl-ruler-pct {
@@ -2532,9 +2581,9 @@ html[data-ruler] .kl-doodle--right {
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: var(--ruler-fg);
+  color: var(--el-fg);
   white-space: nowrap;
-  transition: color 0.25s var(--ease);
+  transition: color 0.2s ease;
 }
 
 .kl-ruler-anchor {
@@ -2542,15 +2591,15 @@ html[data-ruler] .kl-doodle--right {
   left: 0;
   width: 6px;
   height: 1.5px;
-  background: var(--ruler-fg);
-  opacity: 0.35;
+  background: var(--el-fg);
+  opacity: 0.38;
   transform: translateY(-50%);
-  transition: width 0.2s var(--ease), background-color 0.25s var(--ease), opacity 0.2s;
+  transition: width 0.2s var(--ease), background-color 0.2s ease, opacity 0.2s;
 }
 
 .kl-ruler-anchor.is-active {
   width: 10px;
-  background: var(--ruler-accent);
+  background: var(--el-accent);
   opacity: 0.95;
 }
 
@@ -2574,9 +2623,9 @@ html[data-ruler] .kl-doodle--right {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ruler-fg);
+  color: var(--el-fg);
   line-height: 1;
-  transition: color 0.25s var(--ease);
+  transition: color 0.2s ease;
 }
 
 .kl-ruler-bracket {
@@ -2592,7 +2641,8 @@ html[data-ruler] .kl-doodle--right {
 .kl-ruler-bracket-fill {
   position: absolute;
   inset: 0;
-  background: var(--ruler-fg);
+  background: var(--el-fg);
+  transition: background-color 0.2s ease;
 }
 
 .kl-ruler-bracket-edge {
@@ -2601,8 +2651,9 @@ html[data-ruler] .kl-doodle--right {
   right: 0;
   height: 1px;
   display: block;
-  background: var(--ruler-fg);
+  background: var(--el-fg);
   opacity: 0.45;
+  transition: background-color 0.2s ease;
 }
 
 .kl-ruler-bracket-edge--top {
@@ -2630,8 +2681,9 @@ html[data-ruler] .kl-doodle--right {
   right: 0;
   height: 1px;
   display: block;
-  background: var(--ruler-accent);
+  background: var(--el-accent);
   box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent);
+  transition: background-color 0.2s ease;
 }
 
 .kl-ruler-readout {
@@ -2643,9 +2695,10 @@ html[data-ruler] .kl-doodle--right {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--ruler-accent);
+  color: var(--el-accent);
   display: inline-flex;
   align-items: center;
+  transition: color 0.2s ease;
 }
 
 .ruler-digits {
@@ -2686,7 +2739,8 @@ html[data-ruler] .kl-doodle--right {
   right: 0;
   width: 100%;
   height: 2px;
-  background: var(--ruler-fg);
+  background: var(--el-fg);
+  transition: background-color 0.2s ease;
 }
 
 .kl-ruler-map {
@@ -2694,37 +2748,19 @@ html[data-ruler] .kl-doodle--right {
   top: 58px;
   right: var(--ruler-rail, 52px);
   bottom: 0;
-  width: 176px;
+  width: 164px;
   z-index: 40;
-  opacity: 0;
   pointer-events: none;
-  transform: translateX(10px);
-  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
 }
 
 .kl-ruler-map--open {
-  opacity: 1;
   pointer-events: auto;
-  transform: translateX(0);
-}
-
-.kl-ruler-map-scrim {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to left,
-    color-mix(in srgb, var(--ruler-bg) 95%, transparent) 0%,
-    color-mix(in srgb, var(--ruler-bg) 86%, transparent) 62%,
-    transparent 100%
-  );
-  transition: background 0.25s var(--ease);
 }
 
 .kl-ruler-map-link {
   position: absolute;
   right: 0;
-  transform: translateY(-50%);
+  transform: translate3d(12px, -50%, 0);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2734,11 +2770,13 @@ html[data-ruler] .kl-doodle--right {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ruler-fg);
-  opacity: 0.72;
+  color: var(--el-fg);
+  opacity: 0;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.18s, color 0.18s, transform 0.2s var(--ease);
+  will-change: transform, opacity;
+  text-shadow: 0 1px 10px var(--el-shadow);
+  transition: color 0.2s ease;
 }
 
 .kl-ruler-map-tick {
@@ -2752,12 +2790,11 @@ html[data-ruler] .kl-doodle--right {
 .kl-ruler-map-link:hover,
 .kl-ruler-map-link:focus-visible,
 .kl-ruler-map-link.is-active {
-  opacity: 1;
-  color: var(--ruler-accent);
+  color: var(--el-accent);
 }
 
 .kl-ruler-map-link:focus-visible {
-  outline: 2px solid var(--ruler-accent);
+  outline: 2px solid var(--el-accent);
   outline-offset: 2px;
 }
 
@@ -2765,10 +2802,4 @@ html[data-ruler] .kl-doodle--right {
 .kl-ruler-map-link:focus-visible .kl-ruler-map-tick,
 .kl-ruler-map-link.is-active .kl-ruler-map-tick {
   width: 16px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kl-ruler-map {
-    transform: none;
-  }
 }

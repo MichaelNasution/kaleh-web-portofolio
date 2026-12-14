@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 256" fill="none">
-  <rect width="420" height="256" fill="#EFE9DD"/>
-  <rect x="24" y="24" width="372" height="208" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.18"/>
-  <rect x="44" y="46" width="150" height="136" fill="#EFE9DD" stroke="#140605" stroke-opacity="0.14"/>
-  <rect x="212" y="46" width="164" height="60" fill="#140605"/>
-  <rect x="212" y="122" width="164" height="60" fill="#1CB5FF" fill-opacity="0.22" stroke="#1CB5FF"/>
-  <text x="44" y="214" fill="#140605" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 03 · EVALUATION</text>
+  <rect width="420" height="256" fill="#F5E4C1"/>
+  <rect x="24" y="24" width="372" height="208" fill="#FDF0D5" stroke="#003049" stroke-opacity="0.18"/>
+  <rect x="44" y="46" width="150" height="136" fill="#F5E4C1" stroke="#003049" stroke-opacity="0.14"/>
+  <rect x="212" y="46" width="164" height="60" fill="#003049"/>
+  <rect x="212" y="122" width="164" height="60" fill="#669BBC" fill-opacity="0.22" stroke="#669BBC"/>
+  <text x="44" y="214" fill="#003049" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 03 · EVALUATION</text>
 </svg>

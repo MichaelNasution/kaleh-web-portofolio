@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 256" fill="none">
-  <rect width="420" height="256" fill="#EFE9DD"/>
-  <rect x="24" y="24" width="372" height="208" fill="#F8F5EF" stroke="#140605" stroke-opacity="0.18"/>
-  <circle cx="210" cy="116" r="56" stroke="#140605" stroke-opacity="0.16" stroke-width="1.5"/>
-  <circle cx="210" cy="116" r="38" stroke="#1CB5FF" stroke-width="2"/>
-  <circle cx="210" cy="116" r="16" fill="#140605"/>
-  <text x="46" y="216" fill="#140605" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 06 · KALEHH LAB</text>
+  <rect width="420" height="256" fill="#F5E4C1"/>
+  <rect x="24" y="24" width="372" height="208" fill="#FDF0D5" stroke="#003049" stroke-opacity="0.18"/>
+  <circle cx="210" cy="116" r="56" stroke="#003049" stroke-opacity="0.16" stroke-width="1.5"/>
+  <circle cx="210" cy="116" r="38" stroke="#669BBC" stroke-width="2"/>
+  <circle cx="210" cy="116" r="16" fill="#003049"/>
+  <text x="46" y="216" fill="#003049" fill-opacity="0.55" font-family="monospace" font-size="11">FRAME 06 · KALEHH LAB</text>
 </svg>

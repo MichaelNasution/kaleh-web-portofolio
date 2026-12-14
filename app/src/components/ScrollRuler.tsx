@@ -72,11 +72,11 @@ const RULER_CFG = {
   labelAlpha: 0.65,
   velRadius: 180,
   velMax: 0.55,
-  yieldPad: 22,
+  yieldPad: 20,
   needleFadePct: 3,
-  zoomInDelay: 120,
-  zoomOutDelay: 160,
-  zoomLerp: 11,
+  zoomInDelay: 55,
+  zoomOutDelay: 140,
+  zoomLerp: 7.5,
   dragLerp: 0.18,
   jumpDur: 1.15,
   bracketAlpha: 0.1,
@@ -85,6 +85,17 @@ const RULER_CFG = {
 } as const;
 
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+
+function syncDarkState(el: HTMLElement | null, next: boolean, prev: boolean): boolean {
+  if (el && next !== prev) {
+    if (next) {
+      el.dataset.onDark = '1';
+    } else {
+      delete el.dataset.onDark;
+    }
+  }
+  return next;
+}
 
 export function ScrollRuler({
   lang,
@@ -101,6 +112,8 @@ export function ScrollRuler({
   const [activeSectionId, setActiveSectionId] = useState<string>('home');
 
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const glassRef = useRef<HTMLDivElement | null>(null);
+  const frostRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
   const needleRef = useRef<HTMLDivElement | null>(null);
@@ -114,7 +127,9 @@ export function ScrollRuler({
   const tickBarRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const tickLabelRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const anchorRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const mapLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const digitColRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const hoveredLinkIdxRef = useRef<number>(-1);
 
   const stateRef = useRef({
     vel: 0,
@@ -125,7 +140,6 @@ export function ScrollRuler({
     prevPct: -1,
     readoutAbove: false,
     activeSectionId: 'home',
-    tone: 'light' as 'light' | 'dark',
     geom: { docH: 0, vh: 0, vw: 0 },
     animeProgress: 0,
     zoomIntent: false,
@@ -135,6 +149,13 @@ export function ScrollRuler({
     ghostY: 0,
     dragStartY: 0,
     dragMoved: 0,
+    tickDark: [] as boolean[],
+    anchorDark: [] as boolean[],
+    mapDark: [] as boolean[],
+    needleDark: false,
+    ghostDark: false,
+    vertDark: false,
+    bracketDark: false,
   });
 
   stateRef.current.geom = geom;
@@ -258,6 +279,9 @@ export function ScrollRuler({
       });
     }
     anchorRefs.current.length = measured.length;
+    mapLinkRefs.current.length = measured.length;
+    stateRef.current.anchorDark = new Array(measured.length).fill(false);
+    stateRef.current.mapDark = new Array(measured.length).fill(false);
     setSections(measured);
   }, [mode, geom, lang, hasArticles, articleSlug, copy.sections]);
 
@@ -301,6 +325,7 @@ export function ScrollRuler({
     tickRowRefs.current.length = list.length;
     tickBarRefs.current.length = list.length;
     tickLabelRefs.current.length = list.length;
+    stateRef.current.tickDark = new Array(list.length).fill(false);
     return list;
   }, [mode, geom.docH]);
 
@@ -337,13 +362,17 @@ export function ScrollRuler({
     };
   }, [mode, ticks]);
 
-  // 8. Sinkronisasi scroll via Anime.js onScroll() + timer per-frame + tone gelap footer
+  // 8. Sinkronisasi scroll satu jam (single-clock) via Anime.js onScroll() + timer per-frame
   useEffect(() => {
     if (!mode || !geom.docH) return;
     const isFull = mode === 'full';
     const footerEl = document.querySelector<HTMLElement>('.kl-footer');
     stateRef.current.lastTick = performance.now();
     stateRef.current.lastY = window.scrollY;
+    stateRef.current.needleDark = false;
+    stateRef.current.ghostDark = false;
+    stateRef.current.vertDark = false;
+    stateRef.current.bracketDark = false;
 
     const scrollObs = onScroll({
       target: document.body,
@@ -373,17 +402,10 @@ export function ScrollRuler({
         st.lastY = scrollY;
         st.vel += (rawVel - st.vel) * (1 - Math.exp(-6 * dt));
 
-        // Deteksi apakah footer gelap sedang melintas di area ruler
-        const nextTone: 'light' | 'dark' =
-          footerEl && footerEl.getBoundingClientRect().top < vh * 0.45
-            ? 'dark'
-            : 'light';
-        if (nextTone !== st.tone) {
-          st.tone = nextTone;
-          if (wrapRef.current) {
-            wrapRef.current.dataset.rulerTone = nextTone;
-          }
-        }
+        // Posisi batas atas footer gelap relatif terhadap top rail (NAV_H)
+        const footerTopLocal = footerEl
+          ? footerEl.getBoundingClientRect().top - NAV_H
+          : Infinity;
 
         // Tentukan seksi aktif saat ini
         if (sections.length > 0) {
@@ -408,10 +430,16 @@ export function ScrollRuler({
         }
 
         const needleY = map.base + progress * map.span;
+        const needleAlpha = clamp01(
+          progress / Math.max(0.001, RULER_CFG.needleFadePct / 100)
+        );
         if (needleRef.current) {
           needleRef.current.style.transform = `translate3d(0, ${needleY}px, 0)`;
-          needleRef.current.style.opacity = String(
-            clamp01(progress / Math.max(0.001, RULER_CFG.needleFadePct / 100))
+          needleRef.current.style.opacity = String(needleAlpha);
+          st.needleDark = syncDarkState(
+            needleRef.current,
+            needleY >= footerTopLocal,
+            st.needleDark
           );
         }
 
@@ -438,34 +466,84 @@ export function ScrollRuler({
           }
         }
 
+        // Satu sumber kebenaran progres morph/fade (zoomP) untuk kaca, bracket, tick, anchor, & label minimap
         if (isFull) {
           rulerZoom.target = st.zoomIntent || rulerZoom.dragging ? 1 : 0;
           rulerZoom.p +=
             (rulerZoom.target - rulerZoom.p) * (1 - Math.exp(-RULER_CFG.zoomLerp * dt));
           if (rulerZoom.target === 0 && rulerZoom.p < 0.0005) rulerZoom.p = 0;
           if (rulerZoom.target === 1 && rulerZoom.p > 0.9995) rulerZoom.p = 1;
+        } else {
+          rulerZoom.target = st.zoomIntent ? 1 : 0;
+          rulerZoom.p = rulerZoom.target;
         }
-        const zoomP = isFull ? rulerZoom.p : 0;
+        const zoomP = rulerZoom.p;
+
+        if (glassRef.current) {
+          glassRef.current.style.opacity = String(zoomP);
+        }
+        if (frostRef.current) {
+          frostRef.current.style.opacity = String(1 - zoomP);
+        }
 
         if (bracketRef.current) {
+          const bracketTop = map.base + (scrollY / docH) * map.span;
           const bracketH = Math.max(14, (vh / docH) * map.span);
-          bracketRef.current.style.transform = `translate3d(0, ${
-            map.base + (scrollY / docH) * map.span
-          }px, 0)`;
+          bracketRef.current.style.transform = `translate3d(0, ${bracketTop}px, 0)`;
           bracketRef.current.style.height = `${bracketH}px`;
-          bracketRef.current.style.opacity = String(zoomP);
+          bracketRef.current.style.opacity = String(isFull ? zoomP * zoomP : zoomP);
+          st.bracketDark = syncDarkState(
+            bracketRef.current,
+            bracketTop + bracketH / 2 >= footerTopLocal,
+            st.bracketDark
+          );
         }
 
         if (ghostWrapRef.current) {
           if (st.ghostActive) {
             ghostWrapRef.current.style.transform = `translate3d(0, ${st.ghostY}px, 0)`;
             ghostWrapRef.current.style.opacity = String(0.22 + 0.78 * zoomP);
+            st.ghostDark = syncDarkState(
+              ghostWrapRef.current,
+              st.ghostY >= footerTopLocal,
+              st.ghostDark
+            );
           } else {
             ghostWrapRef.current.style.opacity = '0';
           }
         }
 
-        // Indikator vertikal ringkas di sisi kiri rail + registrasi okupansi untuk meredupkan angka %
+        // Morph & fade tautan minimap sinkron dengan zoomP + adaptasi gelap per tautan
+        if (sections.length) {
+          for (let i = 0; i < sections.length; i++) {
+            const linkEl = mapLinkRefs.current[i];
+            if (!linkEl) continue;
+
+            const sec = sections[i];
+            const isActiveOrHovered =
+              sec.id === st.activeSectionId || hoveredLinkIdxRef.current === i;
+            const targetAlpha = isActiveOrHovered ? 1 : 0.78;
+
+            if (isFull) {
+              const localP = clamp01((zoomP - i * 0.025) / 0.78);
+              const shiftX = (1 - localP) * 12;
+              linkEl.style.opacity = String(localP * targetAlpha);
+              linkEl.style.transform = `translate3d(${shiftX.toFixed(2)}px, -50%, 0)`;
+            } else {
+              linkEl.style.opacity = String(zoomP * targetAlpha);
+              linkEl.style.transform = 'translate3d(0, -50%, 0)';
+            }
+
+            const posY = mapPositions[i] ?? RULER_CFG.edgePad;
+            st.mapDark[i] = syncDarkState(
+              linkEl,
+              posY >= footerTopLocal,
+              st.mapDark[i] ?? false
+            );
+          }
+        }
+
+        // Indikator vertikal ringkas + dua saluran yield (vertikal seksi & odometer jarum)
         railOccupancy.spans.length = 0;
         if (activeVertWrapRef.current) {
           if (sections.length === 0) {
@@ -473,17 +551,24 @@ export function ScrollRuler({
           } else {
             const halfH = Math.min(
               44,
-              ((activeVertTextRef.current?.offsetHeight ?? 56) / 2)
+              (activeVertTextRef.current?.offsetHeight ?? 56) / 2
             );
             const minVertY = map.base + halfH + 4;
             const maxVertY = Math.max(minVertY, map.railH - RULER_CFG.edgePad - halfH - 4);
             const vertY = Math.max(minVertY, Math.min(maxVertY, needleY));
 
             activeVertWrapRef.current.style.transform = `translate3d(0, ${vertY}px, 0)`;
-            const vertAlpha = isFull ? Math.max(0, 1 - zoomP * 1.45) * 0.76 : 0.76;
+            const vertAlpha = isFull
+              ? Math.pow(Math.max(0, 1 - zoomP), 1.8) * 0.78
+              : (1 - zoomP) * 0.78;
             activeVertWrapRef.current.style.opacity = String(vertAlpha);
+            st.vertDark = syncDarkState(
+              activeVertWrapRef.current,
+              vertY >= footerTopLocal,
+              st.vertDark
+            );
 
-            if (zoomP < 0.8) {
+            if (zoomP < 0.9) {
               railOccupancy.spans.push({
                 top: vertY - halfH,
                 bottom: vertY + halfH,
@@ -493,36 +578,49 @@ export function ScrollRuler({
           }
         }
 
-        if (isFull && st.introDone && ticks.length) {
+        if (needleAlpha > 0.15) {
+          railOccupancy.spans.push({
+            top: needleY - (shouldFlipAbove ? 18 : 6),
+            bottom: needleY + (shouldFlipAbove ? 6 : 18),
+            k: 0.92 * needleAlpha,
+          });
+        }
+
+        if (ticks.length) {
           const docFocusY = progress * docH;
-          const velFactor = clamp01(Math.abs(st.vel) / 3000);
-          const zoomMoved = zoomP > 0 || st.zoomWrote;
+          const velFactor = isFull ? clamp01(Math.abs(st.vel) / 3000) : 0;
+          const zoomMoved = isFull && (zoomP > 0 || st.zoomWrote);
           const occupied = railOccupancy.spans;
 
           for (let i = 0; i < ticks.length; i++) {
             const tick = ticks[i];
             const docViewY = tick.docY - scrollY + drift;
             const mapY = map.base + (tick.pct / 100) * map.span;
+            const currentViewY = isFull ? docViewY + zoomP * (mapY - docViewY) : docViewY;
 
-            if (zoomMoved) {
-              const row = tickRowRefs.current[i];
-              if (row) {
+            const row = tickRowRefs.current[i];
+            if (row) {
+              if (zoomMoved) {
                 row.style.transform =
                   zoomP > 0 ? `translate3d(0, ${zoomP * (mapY - docViewY)}px, 0)` : '';
               }
+              st.tickDark[i] = syncDarkState(
+                row,
+                currentViewY >= footerTopLocal,
+                st.tickDark[i] ?? false
+              );
             }
 
             const labelEl = tickLabelRefs.current[i];
             if (labelEl) {
-              const labelY = docViewY + zoomP * (mapY - docViewY);
               let yieldAlpha = 1;
-              if (RULER_CFG.yieldPad > 0 && zoomP < 1) {
+              if (RULER_CFG.yieldPad > 0) {
                 for (const span of occupied) {
                   const dist =
-                    labelY < span.top
-                      ? span.top - labelY
-                      : labelY > span.bottom
-                        ? labelY - span.bottom
+                    currentViewY < span.top
+                      ? span.top - currentViewY
+                      : currentViewY > span.bottom
+                        ? currentViewY - span.bottom
                         : 0;
                   if (dist < RULER_CFG.yieldPad) {
                     const candidate = 1 - span.k * (1 - dist / RULER_CFG.yieldPad);
@@ -530,38 +628,47 @@ export function ScrollRuler({
                   }
                 }
               }
-              labelEl.style.opacity = String(
-                RULER_CFG.labelAlpha * (1 - (1 - yieldAlpha) * (1 - zoomP))
-              );
+              labelEl.style.opacity = String(RULER_CFG.labelAlpha * yieldAlpha);
             }
 
-            const bar = tickBarRefs.current[i];
-            if (!bar) continue;
-            const distFromNeedle = Math.abs(tick.docY - docFocusY);
-            if (distFromNeedle < RULER_CFG.velRadius && RULER_CFG.velRadius > 0) {
-              const proximity = 1 - distFromNeedle / RULER_CFG.velRadius;
-              const stretch = velFactor * proximity * proximity;
-              bar.style.transform = `scaleX(${1 + RULER_CFG.velMax * stretch})`;
-              bar.style.opacity = String(Math.min(1, tick.alpha + 0.55 * stretch));
-            } else {
-              bar.style.transform = 'scaleX(1)';
-              bar.style.opacity = String(tick.alpha);
+            if (isFull && st.introDone) {
+              const bar = tickBarRefs.current[i];
+              if (!bar) continue;
+              const distFromNeedle = Math.abs(tick.docY - docFocusY);
+              if (distFromNeedle < RULER_CFG.velRadius && RULER_CFG.velRadius > 0) {
+                const proximity = 1 - distFromNeedle / RULER_CFG.velRadius;
+                const stretch = velFactor * proximity * proximity;
+                bar.style.transform = `scaleX(${1 + RULER_CFG.velMax * stretch})`;
+                bar.style.opacity = String(Math.min(1, tick.alpha + 0.55 * stretch));
+              } else {
+                bar.style.transform = 'scaleX(1)';
+                bar.style.opacity = String(tick.alpha);
+              }
             }
           }
 
-          if (zoomMoved && sections.length && mapPositions.length === sections.length) {
+          if (sections.length && mapPositions.length === sections.length) {
             for (let i = 0; i < sections.length; i++) {
               const anchorRow = anchorRefs.current[i];
               if (!anchorRow) continue;
               const sec = sections[i];
               const docViewY = (sec.isHero ? 0 : sec.anchor) - scrollY + drift;
               const mapY = mapPositions[i];
-              anchorRow.style.transform =
-                zoomP > 0 ? `translate3d(0, ${zoomP * (mapY - docViewY)}px, 0)` : '';
+              const currentViewY = isFull ? docViewY + zoomP * (mapY - docViewY) : docViewY;
+
+              if (zoomMoved) {
+                anchorRow.style.transform =
+                  zoomP > 0 ? `translate3d(0, ${zoomP * (mapY - docViewY)}px, 0)` : '';
+              }
+              st.anchorDark[i] = syncDarkState(
+                anchorRow,
+                currentViewY >= footerTopLocal,
+                st.anchorDark[i] ?? false
+              );
             }
           }
 
-          st.zoomWrote = zoomP > 0;
+          st.zoomWrote = isFull && zoomP > 0;
         }
       },
     });
@@ -571,22 +678,19 @@ export function ScrollRuler({
       scrollObs.revert();
       railOccupancy.spans.length = 0;
     };
-  }, [mode, geom, ticks, sections, mapPositions]);
+  }, [mode, geom, ticks, sections, mapPositions, articleSlug]);
 
-  const scheduleZoom = useCallback(
-    (open: boolean) => {
-      const st = stateRef.current;
-      window.clearTimeout(st.zoomTimer);
-      st.zoomTimer = window.setTimeout(
-        () => {
-          st.zoomIntent = open;
-          setMapOpen(open);
-        },
-        open ? RULER_CFG.zoomInDelay : RULER_CFG.zoomOutDelay
-      );
-    },
-    []
-  );
+  const scheduleZoom = useCallback((open: boolean) => {
+    const st = stateRef.current;
+    window.clearTimeout(st.zoomTimer);
+    st.zoomTimer = window.setTimeout(
+      () => {
+        st.zoomIntent = open;
+        setMapOpen(open);
+      },
+      open ? RULER_CFG.zoomInDelay : RULER_CFG.zoomOutDelay
+    );
+  }, []);
 
   const scrollToOffset = useCallback(
     (targetY: number, opts?: { instantJump?: boolean; lerp?: number }) => {
@@ -679,6 +783,19 @@ export function ScrollRuler({
     scrollToOffset(nextY);
   };
 
+  const handleWrapKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Escape') return;
+    window.clearTimeout(stateRef.current.zoomTimer);
+    stateRef.current.zoomIntent = false;
+    setMapOpen(false);
+    if (
+      wrapRef.current?.contains(document.activeElement) &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      document.activeElement.blur();
+    }
+  };
+
   const handleWrapFocusCapture = () => {
     window.clearTimeout(stateRef.current.zoomTimer);
     stateRef.current.zoomIntent = true;
@@ -720,12 +837,14 @@ export function ScrollRuler({
   return (
     <div
       ref={wrapRef}
-      data-ruler-tone="light"
       className={`kl-ruler-wrap${hidden ? ' kl-ruler-wrap--hidden' : ''}`}
       aria-hidden={hidden || undefined}
+      onKeyDown={handleWrapKeyDown}
       onFocusCapture={handleWrapFocusCapture}
       onBlurCapture={handleWrapBlurCapture}
     >
+      <div ref={glassRef} className="kl-ruler-glass" aria-hidden="true" />
+
       {sections.length > 0 && (
         <nav
           className={`kl-ruler-map${mapOpen ? ' kl-ruler-map--open' : ''}`}
@@ -737,19 +856,37 @@ export function ScrollRuler({
             }
           }}
         >
-          <div className="kl-ruler-map-scrim" aria-hidden="true" />
           {sections.map((sec, idx) => {
             const topY = mapPositions[idx] ?? RULER_CFG.edgePad;
             const isActive = sec.id === activeSectionId;
             return (
               <a
                 key={sec.id}
+                ref={(el) => {
+                  mapLinkRefs.current[idx] = el;
+                }}
                 href={`#${sec.id}`}
                 tabIndex={hidden ? -1 : 0}
                 className={`kl-ruler-map-link${isActive ? ' is-active' : ''}`}
                 style={{ top: `${topY}px` }}
                 aria-current={isActive ? 'location' : undefined}
                 aria-label={`${copy.jumpToPrefix} ${sec.label}`}
+                onPointerEnter={() => {
+                  hoveredLinkIdxRef.current = idx;
+                }}
+                onPointerLeave={() => {
+                  if (hoveredLinkIdxRef.current === idx) {
+                    hoveredLinkIdxRef.current = -1;
+                  }
+                }}
+                onFocus={() => {
+                  hoveredLinkIdxRef.current = idx;
+                }}
+                onBlur={() => {
+                  if (hoveredLinkIdxRef.current === idx) {
+                    hoveredLinkIdxRef.current = -1;
+                  }
+                }}
                 onClick={(event) => {
                   event.preventDefault();
                   event.stopPropagation();
@@ -842,7 +979,7 @@ export function ScrollRuler({
         onPointerUp={isFull ? (e) => endDrag(e.clientX, e.clientY) : undefined}
         onPointerCancel={isFull ? (e) => endDrag(e.clientX, e.clientY) : undefined}
       >
-        <div className="kl-ruler-frost" aria-hidden="true" />
+        <div ref={frostRef} className="kl-ruler-frost" aria-hidden="true" />
 
         <div
           ref={stripRef}
