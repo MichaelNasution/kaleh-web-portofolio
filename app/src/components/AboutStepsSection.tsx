@@ -7,6 +7,7 @@ import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { resumeData } from '../data/resume';
 import { easeOutExpo } from '../lib/scrollEngine';
+import { RevealLines } from './RevealLines';
 
 interface AboutStepsSectionProps {
   lang: Lang;
@@ -31,9 +32,40 @@ function SocialIcon({ kind }: { kind: SocialLink['icon'] }) {
 export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [sectionInView, setSectionInView] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
+  );
   const copy = uiCopy[lang].about;
 
   const stepLabels = [copy.step1, copy.step2, copy.step3, copy.step4, copy.step5];
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    setIsMobile(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || isMobile) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        setSectionInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0, rootMargin: '0px 0px -10% 0px' }
+    );
+    io.observe(el);
+
+    return () => {
+      io.disconnect();
+    };
+  }, [isMobile]);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -156,7 +188,11 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
             <h2>{copy.step1}</h2>
             <div className="kl-step-body">
               <div>
-                <p>{resumeData.experienceIntro[lang]}</p>
+                <RevealLines
+                  text={resumeData.experienceIntro[lang]}
+                  active={isMobile ? 'in-view' : sectionInView && activeStep === 0}
+                  delay={isMobile ? 0 : 60}
+                />
               </div>
               <div>
                 <ul className="kl-step-list">
@@ -181,7 +217,11 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
             <h2>{copy.step2}</h2>
             <div className="kl-step-body">
               <div>
-                <p>{resumeData.educationIntro[lang]}</p>
+                <RevealLines
+                  text={resumeData.educationIntro[lang]}
+                  active={isMobile ? 'in-view' : sectionInView && activeStep === 1}
+                  delay={isMobile ? 0 : 60}
+                />
               </div>
               <div>
                 <ul className="kl-step-list">
@@ -206,7 +246,11 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
             <h2>{copy.step3}</h2>
             <div className="kl-step-body">
               <div>
-                <p>{resumeData.technologiesIntro[lang]}</p>
+                <RevealLines
+                  text={resumeData.technologiesIntro[lang]}
+                  active={isMobile ? 'in-view' : sectionInView && activeStep === 2}
+                  delay={isMobile ? 0 : 60}
+                />
                 <ul className="kl-step-meta">
                   {resumeData.focusAreas.map((area, idx) => (
                     <li key={idx}>{area[lang]}</li>
@@ -231,7 +275,11 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
             <h2>{copy.step4}</h2>
             <div className="kl-step-body">
               <div>
-                <p>{resumeData.certificatesIntro[lang]}</p>
+                <RevealLines
+                  text={resumeData.certificatesIntro[lang]}
+                  active={isMobile ? 'in-view' : sectionInView && activeStep === 3}
+                  delay={isMobile ? 0 : 60}
+                />
               </div>
               <div>
                 <ul className="kl-step-list">
@@ -275,7 +323,11 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
             <h2>{copy.step5}</h2>
             <div className="kl-step-body">
               <div>
-                <p>{resumeData.connectIntro[lang]}</p>
+                <RevealLines
+                  text={resumeData.connectIntro[lang]}
+                  active={isMobile ? 'in-view' : sectionInView && activeStep === 4}
+                  delay={isMobile ? 0 : 60}
+                />
                 <ul className="kl-step-meta">
                   {resumeData.connectMeta.map((line, idx) => (
                     <li key={idx}>{line[lang]}</li>

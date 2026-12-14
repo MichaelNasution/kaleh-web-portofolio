@@ -814,6 +814,60 @@ img {
   line-height: 1.2;
 }
 
+/* Masked line-by-line + horizontal curtain wipe (referensi DisplayLines) */
+.kl-line-reveal {
+  position: relative;
+}
+
+.kl-line-reveal-row {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+
+.kl-line-reveal-text {
+  display: block;
+  transform: translateY(105%);
+  will-change: transform;
+}
+
+.kl-line-reveal-curtain {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  transform: translateX(0%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.kl-line-reveal--active .kl-line-reveal-text {
+  animation: kl-line-text-in 1s cubic-bezier(0.22, 1, 0.36, 1) var(--line-delay, 0ms) both;
+}
+
+.kl-line-reveal--active .kl-line-reveal-curtain {
+  animation: kl-line-curtain-out 0.8s cubic-bezier(0.76, 0, 0.24, 1) calc(var(--line-delay, 0ms) + 80ms) both;
+}
+
+@keyframes kl-line-text-in {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@keyframes kl-line-curtain-out {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 .kl-step-meta {
   text-transform: uppercase;
   letter-spacing: -0.02em;
@@ -975,6 +1029,23 @@ button.kl-chip:hover {
   font-size: clamp(28px, 3.4vw, 50px);
   font-weight: 500;
   line-height: 1.08;
+}
+
+.kl-intro-mark {
+  background: transparent;
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 100% 82%;
+  background-position: 0 52%;
+  background-repeat: no-repeat;
+  color: var(--paper);
+  padding: 0 0.02em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.kl-intro-mark::selection {
+  background: var(--accent);
+  color: var(--ink);
 }
 
 .kl-intro-side {
@@ -1990,6 +2061,7 @@ button.kl-row {
 
 /* Sized for the full 6-letter "kalehh" display wordmark without horizontal overflow */
 .kl-footer-logo {
+  position: relative;
   letter-spacing: -0.065em;
   -webkit-user-select: none;
   user-select: none;
@@ -1998,6 +2070,36 @@ button.kl-row {
   font-weight: 800;
   line-height: 0.82;
   white-space: nowrap;
+}
+
+.kl-ink-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kl-footer-logo-stage {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  padding: 0.14em 0.1em;
+  margin: -0.14em -0.1em;
+}
+
+.kl-ink-char {
+  position: relative;
+  display: inline-block;
+  will-change: transform;
+}
+
+.kl-ink-drop {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .kl-footer-bottom {
@@ -2388,6 +2490,27 @@ button.kl-row {
   .kl-reveal-line > span {
     animation: none;
     transform: none;
+  }
+
+  .kl-line-reveal-text {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .kl-line-reveal-curtain {
+    display: none !important;
+  }
+
+  .kl-footer-logo-stage {
+    filter: none !important;
+  }
+
+  .kl-ink-char {
+    transform: none !important;
+  }
+
+  .kl-ink-drop {
+    display: none !important;
   }
 
   .kl-draw,

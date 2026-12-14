@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+import { InkWordmark } from './InkWordmark';
 
 interface FooterProps {
   lang: Lang;
@@ -11,9 +13,10 @@ interface FooterProps {
 export function Footer({ lang, hasArticles, onNavigateSection }: FooterProps) {
   const navCopy = uiCopy[lang].nav;
   const copy = uiCopy[lang].footer;
+  const footerRef = useRef<HTMLElement | null>(null);
 
   return (
-    <footer className="kl-footer">
+    <footer ref={footerRef} className="kl-footer">
       <div className="kl-footer-cols">
         <div>
           <h4>{copy.menuTitle}</h4>
@@ -83,9 +86,7 @@ export function Footer({ lang, hasArticles, onNavigateSection }: FooterProps) {
         </div>
       </div>
 
-      <div className="kl-footer-logo" aria-hidden="true">
-        {profileData.nickname}
-      </div>
+      <InkWordmark text={profileData.nickname} footerRef={footerRef} />
 
       <div className="kl-footer-bottom">
         <span>{copy.copyright}</span>
