@@ -214,6 +214,7 @@ export function App() {
         lang={lang}
         phase={pageReady.phase}
         progress={pageReady.progress}
+        steps={pageReady.steps}
       />
 
       <Navbar

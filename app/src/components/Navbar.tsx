@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
@@ -36,7 +36,37 @@ export function Navbar({
   const headerRef = useRef<HTMLElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const firstMobileItemRef = useRef<HTMLButtonElement | null>(null);
+  const [compact, setCompact] = useState(false);
+  const lastYRef = useRef(0);
   const { available: emailAvailable, state: copyState, copy: copyEmail } = useCopyEmail();
+
+  // Deteksi arah scroll untuk mode adaptif ringkas saat pengguna menggulir turun di desktop.
+  useEffect(() => {
+    const updateCompact = () => {
+      const y = window.scrollY;
+      const prev = lastYRef.current;
+
+      if (menuOpen || isArticle || window.innerWidth <= 768 || y < 120) {
+        setCompact(false);
+      } else if (y - prev > 4) {
+        setCompact(true);
+      } else if (prev - y > 4) {
+        setCompact(false);
+      }
+
+      lastYRef.current = y;
+    };
+
+    lastYRef.current = window.scrollY;
+    updateCompact();
+    window.addEventListener('scroll', updateCompact, { passive: true });
+    window.addEventListener('resize', updateCompact, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', updateCompact);
+      window.removeEventListener('resize', updateCompact);
+    };
+  }, [menuOpen, isArticle]);
 
   // Hitung progres scroll langsung ke CSS variable --nav-p tanpa memicu re-render React.
   useEffect(() => {
@@ -131,8 +161,8 @@ export function Navbar({
       <header
         ref={headerRef}
         className={`kl-nav${solid && !menuOpen ? ' kl-nav--solid' : ''}${
-          menuOpen ? ' kl-nav--inverted' : ''
-        }`}
+          compact && !menuOpen && !isArticle ? ' kl-nav--compact' : ''
+        }${menuOpen ? ' kl-nav--inverted' : ''}`}
       >
         <div className="kl-nav-left">
           <a

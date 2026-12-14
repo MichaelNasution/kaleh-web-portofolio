@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MutableRefObject,
+} from 'react';
 import type Lenis from 'lenis';
 import { animate, onScroll, stagger } from 'animejs';
 import { CodeXml, Github, Globe, Instagram, Linkedin, Mail } from 'lucide-react';
@@ -7,6 +13,7 @@ import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { resumeData } from '../data/resume';
 import { easeOutExpo } from '../lib/scrollEngine';
+import { AiTelemetryStrip } from './AiTelemetryStrip';
 import { RevealLines } from './RevealLines';
 
 interface AboutStepsSectionProps {
@@ -259,13 +266,22 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
               </div>
               <div>
                 <div className="kl-chips">
-                  {resumeData.technologies.map((tech) => (
-                    <span key={tech} className="kl-chip">
+                  {resumeData.technologies.map((tech, idx) => (
+                    <span
+                      key={tech}
+                      className="kl-chip kl-chip--tech"
+                      style={{ '--d': `${(idx * 0.14).toFixed(2)}s` } as CSSProperties}
+                    >
+                      <span className="kl-chip-led" aria-hidden="true" />
                       <CodeXml size={15} strokeWidth={1.8} aria-hidden="true" />
                       {tech}
                     </span>
                   ))}
                 </div>
+                <AiTelemetryStrip
+                  lang={lang}
+                  active={isMobile ? true : sectionInView && activeStep === 2}
+                />
               </div>
             </div>
           </article>

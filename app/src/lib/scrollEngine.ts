@@ -22,6 +22,39 @@ export const railOccupancy: { spans: RailOccupancySpan[] } = {
   spans: [],
 };
 
+export interface ScrollVelocityState {
+  velocity: number;
+  direction: 1 | -1;
+  lastY: number;
+  lastTimestamp: number;
+}
+
+export const scrollState: ScrollVelocityState = {
+  velocity: 0,
+  direction: 1,
+  lastY: 0,
+  lastTimestamp: 0,
+};
+
+/** Memperbarui kecepatan dan arah scroll terkini dari instance Lenis tanpa re-render React. */
+export function updateScrollVelocity(velocity: number, scrollY: number): void {
+  const safeVelocity = Number.isFinite(velocity) ? velocity : 0;
+  scrollState.velocity = safeVelocity;
+  if (Math.abs(safeVelocity) > 0.05) {
+    scrollState.direction = safeVelocity >= 0 ? 1 : -1;
+  }
+  scrollState.lastY = scrollY;
+  scrollState.lastTimestamp = performance.now();
+}
+
+/** Mengembalikan state kecepatan scroll ke nilai awal saat Lenis dibersihkan. */
+export function resetScrollVelocity(): void {
+  scrollState.velocity = 0;
+  scrollState.direction = 1;
+  scrollState.lastY = 0;
+  scrollState.lastTimestamp = 0;
+}
+
 /** Membatasi nilai numerik ke rentang [0, 1]. */
 export function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));

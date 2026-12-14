@@ -5,6 +5,8 @@ import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
 import { assetUrl } from '../lib/assetUrl';
+import { Magnetic } from './Magnetic';
+import { TiltSurface } from './TiltSurface';
 
 interface ProjectDrawerProps {
   lang: Lang;
@@ -133,79 +135,101 @@ export function ProjectDrawer({
                 {copy.caseStudyTitle}
               </h3>
               <div className="kl-case-grid">
-                <div className="kl-case-item">
-                  <h4>01 · {copy.problemLabel}</h4>
-                  <p>{project.caseStudy.problem[lang]}</p>
-                </div>
-                <div className="kl-case-item">
-                  <h4>02 · {copy.contributionLabel}</h4>
-                  <p>{project.caseStudy.contribution[lang]}</p>
-                </div>
-                <div className="kl-case-item">
-                  <h4>03 · {copy.aiApproachLabel}</h4>
-                  <p>{project.caseStudy.aiApproach[lang]}</p>
-                </div>
-                <div className="kl-case-item">
-                  <h4>04 · {copy.evaluationLabel}</h4>
-                  <p>{project.caseStudy.evaluation[lang]}</p>
-                </div>
-                <div className="kl-case-item">
-                  <h4>05 · {copy.outcomeLabel}</h4>
-                  <p>{project.caseStudy.outcome[lang]}</p>
-                </div>
+                <TiltSurface maxTilt={3} className="kl-case-card">
+                  <div className="kl-case-item">
+                    <h4>01 · {copy.problemLabel}</h4>
+                    <p>{project.caseStudy.problem[lang]}</p>
+                  </div>
+                </TiltSurface>
+                <TiltSurface maxTilt={3} className="kl-case-card">
+                  <div className="kl-case-item">
+                    <h4>02 · {copy.contributionLabel}</h4>
+                    <p>{project.caseStudy.contribution[lang]}</p>
+                  </div>
+                </TiltSurface>
+                <TiltSurface maxTilt={3} className="kl-case-card">
+                  <div className="kl-case-item">
+                    <h4>03 · {copy.aiApproachLabel}</h4>
+                    <p>{project.caseStudy.aiApproach[lang]}</p>
+                  </div>
+                </TiltSurface>
+                <TiltSurface maxTilt={3} className="kl-case-card">
+                  <div className="kl-case-item">
+                    <h4>04 · {copy.evaluationLabel}</h4>
+                    <p>{project.caseStudy.evaluation[lang]}</p>
+                  </div>
+                </TiltSurface>
+                <TiltSurface maxTilt={3} className="kl-case-card">
+                  <div className="kl-case-item">
+                    <h4>05 · {copy.outcomeLabel}</h4>
+                    <p>{project.caseStudy.outcome[lang]}</p>
+                  </div>
+                </TiltSurface>
               </div>
             </div>
           )}
 
           <div className="kl-panel-actions">
             {hasDemo ? (
-              <a
-                className="kl-btn-solid"
-                href={project.demoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{copy.demoBtn}</span>
-                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </a>
+              <Magnetic strength={0.14} className="kl-magnetic--block">
+                <a
+                  className="kl-btn-solid"
+                  href={project.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{copy.demoBtn}</span>
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              </Magnetic>
             ) : (
-              <button type="button" className="kl-btn-solid" disabled>
-                <span>{copy.demoPending}</span>
-                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
+              <Magnetic strength={0.14} disabled className="kl-magnetic--block">
+                <button type="button" className="kl-btn-solid" disabled>
+                  <span>{copy.demoPending}</span>
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </Magnetic>
             )}
 
             {hasRepo ? (
-              <a
-                className="kl-btn-outline"
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{copy.repoBtn}</span>
-                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </a>
+              <Magnetic strength={0.14} className="kl-magnetic--block">
+                <a
+                  className="kl-btn-outline"
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{copy.repoBtn}</span>
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              </Magnetic>
             ) : (
-              <button type="button" className="kl-btn-outline" disabled>
-                <span>{copy.repoPending}</span>
-                <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
+              <Magnetic strength={0.14} disabled className="kl-magnetic--block">
+                <button type="button" className="kl-btn-outline" disabled>
+                  <span>{copy.repoPending}</span>
+                  <ArrowUpRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </Magnetic>
             )}
 
             {profileData.cv.available ? (
-              <a
-                className="kl-btn-outline"
-                href={assetUrl(profileData.cv.filePath)}
-                download={profileData.cv.fileName}
-              >
-                <span>{copy.cvBtn}</span>
-                <Download size={16} strokeWidth={2.2} aria-hidden="true" />
-              </a>
+              <Magnetic strength={0.14} className="kl-magnetic--block">
+                <a
+                  className="kl-btn-outline"
+                  href={assetUrl(profileData.cv.filePath)}
+                  download={profileData.cv.fileName}
+                >
+                  <span>{copy.cvBtn}</span>
+                  <Download size={16} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              </Magnetic>
             ) : (
-              <button type="button" className="kl-btn-outline" disabled>
-                <span>{copy.cvPending}</span>
-                <Download size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
+              <Magnetic strength={0.14} disabled className="kl-magnetic--block">
+                <button type="button" className="kl-btn-outline" disabled>
+                  <span>{copy.cvPending}</span>
+                  <Download size={16} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </Magnetic>
             )}
           </div>
         </div>

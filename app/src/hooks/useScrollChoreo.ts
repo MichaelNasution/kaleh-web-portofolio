@@ -2,12 +2,15 @@ import { useEffect } from 'react';
 import {
   animate,
   createTimeline,
+  cubicBezier,
   onScroll,
   stagger,
   type JSAnimation,
   type ScrollObserver,
   type Timeline,
 } from 'animejs';
+
+const SPRING_EASE = cubicBezier(0.32, 0.72, 0, 1);
 
 function isAlreadyPassed(el: HTMLElement): boolean {
   return el.getBoundingClientRect().top < window.innerHeight * 0.9;
@@ -17,6 +20,8 @@ function clearInlineStyles(el: HTMLElement): void {
   el.style.opacity = '';
   el.style.transform = '';
   el.style.transformOrigin = '';
+  el.style.filter = '';
+  el.style.willChange = '';
 }
 
 /**
@@ -126,6 +131,44 @@ export function useScrollChoreo(depsKey: string): void {
       });
     }
 
+    const registerReveal = (target: HTMLElement, group?: HTMLElement[]) => {
+      const items = group ?? [target];
+      if (!items.length) return;
+      if (isAlreadyPassed(target)) {
+        items.forEach(clearInlineStyles);
+        return;
+      }
+
+      // Kontak mempertahankan transisi naik tanpa blur.
+      const plain = Boolean(target.closest('#contact'));
+      const offset = plain ? (group ? 22 : 24) : (group ? 26 : 28);
+      const duration = plain ? (group ? 720 : 760) : (group ? 840 : 860);
+
+      for (const item of items) {
+        item.style.opacity = '0';
+        item.style.transform = `translateY(${offset}px)`;
+        if (!plain) {
+          item.style.filter = 'blur(8px)';
+          item.style.willChange = 'opacity, transform, filter';
+        }
+        touched.push(item);
+      }
+
+      registerOnce(target, () => {
+        const anim = animate(items, {
+          opacity: [0, 1],
+          translateY: [offset, 0],
+          duration,
+          delay: group ? stagger(65) : 0,
+          ...(plain
+            ? { ease: 'outCubic' as const }
+            : { ease: SPRING_EASE, filter: ['blur(8px)', 'blur(0px)'] }),
+          onComplete: () => items.forEach(clearInlineStyles),
+        });
+        playables.push(anim);
+      });
+    };
+
     // 2. Elemen mandiri ([data-reveal] di luar [data-reveal-group])
     const standaloneReveals = Array.from(
       document.querySelectorAll<HTMLElement>(
@@ -133,25 +176,7 @@ export function useScrollChoreo(depsKey: string): void {
       )
     );
     for (const el of standaloneReveals) {
-      if (isAlreadyPassed(el)) {
-        clearInlineStyles(el);
-        continue;
-      }
-
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(24px)';
-      touched.push(el);
-
-      registerOnce(el, () => {
-        const anim = animate(el, {
-          opacity: [0, 1],
-          translateY: [24, 0],
-          duration: 760,
-          ease: 'outCubic',
-          onComplete: () => clearInlineStyles(el),
-        });
-        playables.push(anim);
-      });
+      registerReveal(el);
     }
 
     // 3. Kelompok reveal berurutan ([data-reveal-group])
@@ -162,32 +187,7 @@ export function useScrollChoreo(depsKey: string): void {
       const items = Array.from(
         groupEl.querySelectorAll<HTMLElement>('[data-reveal]')
       );
-      if (!items.length) continue;
-
-      if (isAlreadyPassed(groupEl)) {
-        items.forEach(clearInlineStyles);
-        continue;
-      }
-
-      for (const item of items) {
-        item.style.opacity = '0';
-        item.style.transform = 'translateY(22px)';
-        touched.push(item);
-      }
-
-      registerOnce(groupEl, () => {
-        const anim = animate(items, {
-          opacity: [0, 1],
-          translateY: [22, 0],
-          duration: 720,
-          delay: stagger(65),
-          ease: 'outCubic',
-          onComplete: () => {
-            items.forEach(clearInlineStyles);
-          },
-        });
-        playables.push(anim);
-      });
+      registerReveal(groupEl, items);
     }
 
     // Sapu ulang ketika pengguna melakukan lompatan scroll instan agar tak ada elemen tersangkut tersembunyi

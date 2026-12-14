@@ -2,9 +2,16 @@ import { useEffect, useState } from 'react';
 
 export type LoaderPhase = 'loading' | 'exiting' | 'done';
 
+export interface LoaderSteps {
+  dom: boolean;
+  fonts: boolean;
+  media: boolean;
+}
+
 export interface PageReadyState {
   phase: LoaderPhase;
   progress: number;
+  steps: LoaderSteps;
   isReady: boolean;
 }
 
@@ -16,7 +23,7 @@ declare global {
 
 const MIN_DISPLAY_MS = 750;
 const MAX_WAIT_MS = 7000;
-const EXIT_DURATION_MS = 520;
+const EXIT_DURATION_MS = 760;
 
 function waitForImage(img: HTMLImageElement): Promise<void> {
   return new Promise((resolve) => {
@@ -51,6 +58,11 @@ function waitForImage(img: HTMLImageElement): Promise<void> {
 export function usePageReady(): PageReadyState {
   const [phase, setPhase] = useState<LoaderPhase>('loading');
   const [progress, setProgress] = useState<number>(12);
+  const [steps, setSteps] = useState<LoaderSteps>(() => ({
+    dom: typeof document !== 'undefined' ? document.readyState === 'complete' : false,
+    fonts: false,
+    media: false,
+  }));
 
   useEffect(() => {
     let cancelled = false;
@@ -99,11 +111,13 @@ export function usePageReady(): PageReadyState {
       document.readyState === 'complete'
         ? Promise.resolve().then(() => {
             docScore = 25;
+            if (!cancelled) setSteps((prev) => ({ ...prev, dom: true }));
             updateProgress();
           })
         : new Promise<void>((resolve) => {
             const onLoad = () => {
               docScore = 25;
+              if (!cancelled) setSteps((prev) => ({ ...prev, dom: true }));
               updateProgress();
               resolve();
             };
@@ -115,14 +129,17 @@ export function usePageReady(): PageReadyState {
         ? document.fonts.ready
             .then(() => {
               fontScore = 25;
+              if (!cancelled) setSteps((prev) => ({ ...prev, fonts: true }));
               updateProgress();
             })
             .catch(() => {
               fontScore = 25;
+              if (!cancelled) setSteps((prev) => ({ ...prev, fonts: true }));
               updateProgress();
             })
         : Promise.resolve().then(() => {
             fontScore = 25;
+            if (!cancelled) setSteps((prev) => ({ ...prev, fonts: true }));
             updateProgress();
           });
 
@@ -134,6 +151,7 @@ export function usePageReady(): PageReadyState {
       criticalImages.length === 0
         ? Promise.resolve().then(() => {
             imageScore = 50;
+            if (!cancelled) setSteps((prev) => ({ ...prev, media: true }));
             updateProgress();
           })
         : (() => {
@@ -146,13 +164,18 @@ export function usePageReady(): PageReadyState {
                   updateProgress();
                 })
               )
-            ).then(() => undefined);
+            ).then(() => {
+              if (!cancelled) setSteps((prev) => ({ ...prev, media: true }));
+            });
           })();
 
     safetyTimerId = window.setTimeout(() => {
       docScore = 25;
       fontScore = 25;
       imageScore = 50;
+      if (!cancelled) {
+        setSteps({ dom: true, fonts: true, media: true });
+      }
       beginExit();
     }, MAX_WAIT_MS);
 
@@ -173,6 +196,7 @@ export function usePageReady(): PageReadyState {
   return {
     phase,
     progress,
+    steps,
     isReady: phase !== 'loading',
   };
 }

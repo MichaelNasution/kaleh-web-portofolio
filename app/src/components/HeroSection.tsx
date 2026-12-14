@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { createTimeline, onScroll } from 'animejs';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { assetUrl } from '../lib/assetUrl';
+import { scrollState } from '../lib/scrollEngine';
+import { Magnetic } from './Magnetic';
+import { TiltSurface } from './TiltSurface';
 
 interface HeroSectionProps {
   lang: Lang;
@@ -15,6 +24,18 @@ const delayStyle = (delay: string) => ({ '--d': delay }) as CSSProperties;
 export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
   const copy = uiCopy[lang].hero;
   const heroRef = useRef<HTMLElement | null>(null);
+  const leftDoodleLayerRef = useRef<HTMLDivElement | null>(null);
+  const rightDoodleLayerRef = useRef<HTMLDivElement | null>(null);
+  const cardParallaxRef = useRef<HTMLDivElement | null>(null);
+  const filmTrackRef = useRef<HTMLDivElement | null>(null);
+  const filmHoverRef = useRef(false);
+  const pointerRef = useRef({
+    nx: 0,
+    ny: 0,
+    tx: 0,
+    ty: 0,
+    rafId: 0,
+  });
   const [colored, setColored] = useState(false);
 
   useEffect(() => {
@@ -75,6 +96,126 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
     };
   }, []);
 
+  // Velocity-driven marquee: berputar halus dan mengebut/berbalik arah mengikuti kecepatan scroll Lenis.
+  useEffect(() => {
+    const track = filmTrackRef.current;
+    if (!track) return;
+
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionMq.matches) return;
+
+    track.classList.add('kl-film-track--js');
+
+    let offset = 0;
+    let direction: 1 | -1 = 1;
+    let smoothedVelocity = 0;
+    let lastTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const isActiveScroll = now - scrollState.lastTimestamp < 180;
+      const rawVelocity = isActiveScroll ? scrollState.velocity : 0;
+      const clampedVelocity = Math.max(-32, Math.min(32, rawVelocity));
+      smoothedVelocity += (clampedVelocity - smoothedVelocity) * 0.14;
+
+      if (smoothedVelocity < -0.15) {
+        direction = -1;
+      } else if (smoothedVelocity > 0.15) {
+        direction = 1;
+      }
+
+      const baseSpeed = 1.15; // % per detik (~43 detik per siklus 50%)
+      const boost = smoothedVelocity * 0.22;
+      const hoverFactor = filmHoverRef.current ? 0.35 : 1;
+
+      offset -= (direction * baseSpeed + boost) * hoverFactor * dt;
+      const wrapped = ((offset % 50) - 50) % 50;
+      track.style.transform = `translate3d(${wrapped.toFixed(4)}%, 0, 0)`;
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      track.classList.remove('kl-film-track--js');
+      track.style.transform = '';
+    };
+  }, []);
+
+  // Bersihkan loop parallax pointer saat komponen dilepas.
+  useEffect(() => {
+    return () => {
+      if (pointerRef.current.rafId) {
+        window.cancelAnimationFrame(pointerRef.current.rafId);
+        pointerRef.current.rafId = 0;
+      }
+      if (leftDoodleLayerRef.current) leftDoodleLayerRef.current.style.transform = '';
+      if (rightDoodleLayerRef.current) rightDoodleLayerRef.current.style.transform = '';
+      if (cardParallaxRef.current) cardParallaxRef.current.style.transform = '';
+    };
+  }, []);
+
+  const startPointerParallax = () => {
+    const p = pointerRef.current;
+    if (p.rafId) return;
+
+    const tick = () => {
+      p.nx += (p.tx - p.nx) * 0.08;
+      p.ny += (p.ty - p.ny) * 0.08;
+
+      const settled =
+        Math.abs(p.tx - p.nx) < 0.001 &&
+        Math.abs(p.ty - p.ny) < 0.001 &&
+        Math.abs(p.tx) < 0.001 &&
+        Math.abs(p.ty) < 0.001;
+
+      if (settled) {
+        p.nx = 0;
+        p.ny = 0;
+        p.rafId = 0;
+        if (leftDoodleLayerRef.current) leftDoodleLayerRef.current.style.transform = '';
+        if (rightDoodleLayerRef.current) rightDoodleLayerRef.current.style.transform = '';
+        if (cardParallaxRef.current) cardParallaxRef.current.style.transform = '';
+        return;
+      }
+
+      if (leftDoodleLayerRef.current) {
+        leftDoodleLayerRef.current.style.transform = `translate3d(${(p.nx * 18).toFixed(2)}px, ${(p.ny * 14).toFixed(2)}px, 0)`;
+      }
+      if (rightDoodleLayerRef.current) {
+        rightDoodleLayerRef.current.style.transform = `translate3d(${(p.nx * -24).toFixed(2)}px, ${(p.ny * -18).toFixed(2)}px, 0)`;
+      }
+      if (cardParallaxRef.current) {
+        cardParallaxRef.current.style.transform = `translate3d(${(p.nx * 14).toFixed(2)}px, ${(p.ny * 10).toFixed(2)}px, 0)`;
+      }
+
+      p.rafId = window.requestAnimationFrame(tick);
+    };
+
+    p.rafId = window.requestAnimationFrame(tick);
+  };
+
+  const handleHeroPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'mouse') return;
+    if (window.innerWidth <= 767) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    pointerRef.current.tx = event.clientX / window.innerWidth - 0.5;
+    pointerRef.current.ty = event.clientY / window.innerHeight - 0.5;
+    startPointerParallax();
+  };
+
+  const handleHeroPointerLeave = () => {
+    pointerRef.current.tx = 0;
+    pointerRef.current.ty = 0;
+    startPointerParallax();
+  };
+
   // Ulangi 4 set agar animasi marquee -50% selalu mulus di layar lebar.
   const filmFrames = [
     ...profileData.filmstripImages,
@@ -86,10 +227,18 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
   const toggleColor = () => setColored((prev) => !prev);
 
   return (
-    <section id="home" ref={heroRef} className="kl-hero" aria-label={copy.sectionAria}>
+    <section
+      id="home"
+      ref={heroRef}
+      className="kl-hero"
+      aria-label={copy.sectionAria}
+      onPointerMove={handleHeroPointerMove}
+      onPointerLeave={handleHeroPointerLeave}
+    >
       <div className="kl-doodles" aria-hidden="true">
         {/* Left AI/code sketch doodle */}
-        <svg className="kl-doodle kl-doodle--left" viewBox="0 0 220 260" fill="none">
+        <div ref={leftDoodleLayerRef} className="kl-doodle-layer">
+          <svg className="kl-doodle kl-doodle--left" viewBox="0 0 220 260" fill="none">
           <defs>
             <filter id="kl-pencil-l" x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence
@@ -203,10 +352,12 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
           >
             {copy.doodleLeftNote}
           </text>
-        </svg>
+          </svg>
+        </div>
 
         {/* Right neural/pipeline sketch doodle */}
-        <svg className="kl-doodle kl-doodle--right" viewBox="0 0 240 290" fill="none">
+        <div ref={rightDoodleLayerRef} className="kl-doodle-layer">
+          <svg className="kl-doodle kl-doodle--right" viewBox="0 0 240 290" fill="none">
           <defs>
             <filter id="kl-pencil-r" x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence
@@ -337,7 +488,8 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
               {copy.doodleRightLine2}
             </tspan>
           </text>
-        </svg>
+          </svg>
+        </div>
       </div>
 
       <h1
@@ -365,8 +517,17 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
         </span>
       </div>
 
-      <div className="kl-film" aria-hidden="true">
-        <div className="kl-film-track">
+      <div
+        className="kl-film"
+        aria-hidden="true"
+        onMouseEnter={() => {
+          filmHoverRef.current = true;
+        }}
+        onMouseLeave={() => {
+          filmHoverRef.current = false;
+        }}
+      >
+        <div ref={filmTrackRef} className="kl-film-track">
           {filmFrames.map((frame, index) => (
             <img
               key={`${frame.src}-${index}`}
@@ -381,20 +542,22 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
       </div>
 
       <div className="kl-card-anchor">
-        <div
-          className={`kl-idcard${colored ? ' is-colored' : ''}`}
-          role="button"
-          tabIndex={0}
-          aria-pressed={colored}
-          aria-label={colored ? copy.cardColorizeOff : copy.cardColorizeOn}
-          onClick={toggleColor}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              toggleColor();
-            }
-          }}
-        >
+        <div ref={cardParallaxRef} className="kl-card-parallax">
+          <TiltSurface maxTilt={4.5} className="kl-idcard-tilt">
+            <div
+              className={`kl-idcard${colored ? ' is-colored' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-pressed={colored}
+              aria-label={colored ? copy.cardColorizeOff : copy.cardColorizeOn}
+              onClick={toggleColor}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  toggleColor();
+                }
+              }}
+            >
           <div className="kl-idcard-top">
             <span>
               {copy.cardHeaderTop}
@@ -443,6 +606,8 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
               <b>{profileData.role}</b>
             </div>
           </div>
+            </div>
+          </TiltSurface>
         </div>
       </div>
 
@@ -451,16 +616,24 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
           {profileData.fullName} — {profileData.location[lang]}
         </span>
         <div className="kl-hero-foot-actions">
-          <button
-            type="button"
-            className="kl-hero-foot-proj"
-            onClick={() => onNavigateSection('work')}
-          >
-            {copy.viewProjectsCta}
-          </button>
-          <button type="button" onClick={() => onNavigateSection('intro')}>
-            {copy.scrollLabel}
-          </button>
+          <Magnetic strength={0.26}>
+            <button
+              type="button"
+              className="kl-hero-foot-proj kl-hero-cta"
+              onClick={() => onNavigateSection('work')}
+            >
+              {copy.viewProjectsCta}
+            </button>
+          </Magnetic>
+          <Magnetic strength={0.26}>
+            <button
+              type="button"
+              className="kl-hero-cta"
+              onClick={() => onNavigateSection('intro')}
+            >
+              {copy.scrollLabel}
+            </button>
+          </Magnetic>
         </div>
       </div>
     </section>

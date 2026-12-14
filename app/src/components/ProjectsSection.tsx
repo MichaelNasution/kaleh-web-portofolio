@@ -7,6 +7,8 @@ import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
 import { assetUrl } from '../lib/assetUrl';
 import { refreshAnimeScrollObservers } from '../lib/scrollEngine';
+import { CountUp } from './CountUp';
+import { Magnetic } from './Magnetic';
 
 interface ProjectsSectionProps {
   lang: Lang;
@@ -135,20 +137,24 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
 
           <div className="kl-cv-box">
             {profileData.cv.available ? (
-              <a
-                className="kl-cv-btn"
-                href={assetUrl(profileData.cv.filePath)}
-                download={profileData.cv.fileName}
-              >
-                <span>{copy.cvBtn}</span>
-                <Download size={14} strokeWidth={2} aria-hidden="true" />
-              </a>
+              <Magnetic strength={0.2} className="kl-magnetic--block">
+                <a
+                  className="kl-cv-btn"
+                  href={assetUrl(profileData.cv.filePath)}
+                  download={profileData.cv.fileName}
+                >
+                  <span>{copy.cvBtn}</span>
+                  <Download size={14} strokeWidth={2} aria-hidden="true" />
+                </a>
+              </Magnetic>
             ) : (
               <>
-                <button type="button" className="kl-cv-btn" disabled>
-                  <span>{copy.cvPending}</span>
-                  <Download size={14} strokeWidth={2} aria-hidden="true" />
-                </button>
+                <Magnetic strength={0.2} disabled className="kl-magnetic--block">
+                  <button type="button" className="kl-cv-btn" disabled>
+                    <span>{copy.cvPending}</span>
+                    <Download size={14} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                </Magnetic>
                 <p className="kl-cv-hint">{copy.cvSectionHint}</p>
               </>
             )}
@@ -213,7 +219,9 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
       <div className="kl-total-bar" data-reveal="true">
         <div className="kl-total">
           <span className="kl-label">{copy.totalLabel}</span>
-          <strong>{String(filteredProjects.length).padStart(2, '0')}</strong>
+          <strong>
+            <CountUp value={filteredProjects.length} pad={2} />
+          </strong>
         </div>
       </div>
 

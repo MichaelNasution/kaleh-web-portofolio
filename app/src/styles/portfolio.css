@@ -37,6 +37,7 @@ img {
   --accent-ink: #003049;
   --live: #2fb36b;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --gutter: clamp(20px, 2.2vw, 32px);
   --display: "Inter Tight", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
@@ -232,6 +233,15 @@ img {
   font-weight: 500;
   display: flex;
   align-items: center;
+  max-width: 520px;
+  overflow: hidden;
+  transition: max-width 0.6s var(--spring), opacity 0.4s var(--spring);
+}
+
+.kl-nav--compact:not(:hover):not(:focus-within) .kl-nav-links {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .kl-nav-links a {
@@ -391,7 +401,47 @@ img {
 }
 
 .kl .kl-contact-link:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
+}
+
+.kl-magnetic {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.kl-magnetic--block {
+  display: flex;
+  width: 100%;
+}
+
+.kl-tilt-surface {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.kl-tilt-surface--spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.45s var(--spring);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.kl-tilt-surface--spotlight:hover::before {
+  opacity: 1;
+}
+
+.kl-countup {
+  font-variant-numeric: tabular-nums;
 }
 
 .kl-menu-btn {
@@ -557,6 +607,11 @@ img {
   display: flex;
 }
 
+.kl-film-track--js {
+  animation: none;
+  will-change: transform;
+}
+
 .kl-film-track img,
 .kl-film-frame {
   object-fit: cover;
@@ -581,6 +636,14 @@ img {
   top: 36%;
   left: 50%;
   transform: translate(-50%);
+}
+
+.kl-card-parallax {
+  will-change: transform;
+}
+
+.kl-idcard-tilt {
+  border-radius: 10px;
 }
 
 .kl-idcard {
@@ -746,11 +809,15 @@ img {
   color: inherit;
   font: inherit;
   text-transform: inherit;
-  transition: opacity 0.25s var(--ease);
+  transition: opacity 0.25s var(--ease), transform 0.3s var(--spring);
 }
 
 .kl-hero-foot button:hover {
-  opacity: 0.6;
+  opacity: 0.7;
+}
+
+.kl-hero-cta:active {
+  transform: scale(0.97);
 }
 
 /* Handwritten SVG Doodles */
@@ -759,6 +826,13 @@ img {
   pointer-events: none;
   position: absolute;
   inset: 0;
+}
+
+.kl-doodle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .kl-doodle {
@@ -867,6 +941,10 @@ img {
   line-height: 1.08;
 }
 
+.kl-intro-word {
+  will-change: opacity;
+}
+
 .kl-intro-mark {
   background: transparent;
   background-image: linear-gradient(var(--ink), var(--ink));
@@ -955,10 +1033,14 @@ img {
 
 .kl-statement-line {
   display: block;
+}
+
+.kl-statement-word {
+  display: inline-block;
   will-change: opacity, transform;
 }
 
-.kl-statement-line--adapt {
+.kl-statement-word--adapt {
   font-weight: 600;
 }
 
@@ -1192,7 +1274,11 @@ img {
   padding: 9px 16px;
   font-size: 14px;
   font-weight: 600;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    transform 0.5s var(--spring),
+    background-color 0.35s var(--spring),
+    color 0.35s var(--spring),
+    border-color 0.35s var(--spring);
   display: inline-flex;
 }
 
@@ -1201,10 +1287,165 @@ img {
   color: var(--muted);
 }
 
+.kl-chip-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.32;
+  flex-shrink: 0;
+}
+
 a.kl-chip:hover,
-button.kl-chip:hover {
+button.kl-chip:hover,
+.kl-chip--tech:hover {
   background: var(--ink);
   color: var(--paper);
+  transform: translateY(-3px);
+}
+
+.kl-chip--tech:hover .kl-chip-led {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kl-chip-led {
+    animation: kl-led 2.8s var(--spring) infinite;
+    animation-delay: var(--d, 0s);
+  }
+}
+
+@keyframes kl-led {
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* AI Telemetry Strip in About Step 3 */
+.kl-ai-strip {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.kl-ai-card {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 65%, var(--paper));
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.kl-ai-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.kl-tw {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  display: grid;
+  gap: 5px;
+  min-height: 76px;
+  align-content: start;
+}
+
+.kl-tw p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  max-width: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kl-tw-prompt {
+  color: var(--muted);
+}
+
+.kl-tw-out {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  padding-left: 11px;
+}
+
+.kl-tw-caret {
+  display: inline-block;
+  width: 6px;
+  height: 11px;
+  vertical-align: -1px;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kl-tw-caret {
+    animation: kl-tw-blink 1.05s step-end infinite;
+  }
+}
+
+@keyframes kl-tw-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.kl-ai-spark-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.kl-spark {
+  width: 100%;
+  height: 76px;
+  display: block;
+}
+
+.kl-spark-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transition: d 0.9s var(--spring);
+}
+
+.kl-spark-area {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: d 0.9s var(--spring);
+}
+
+@media (min-width: 768px) and (max-height: 780px) {
+  .kl-step {
+    padding: 108px var(--gutter) 92px;
+  }
+
+  .kl-chips {
+    gap: 8px;
+  }
+
+  .kl-chip {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+
+  .kl-ai-strip {
+    margin-top: 12px;
+  }
 }
 
 .kl-step-counter {
@@ -1320,12 +1561,27 @@ button.kl-chip:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: -0.01em;
-  transition: background-color 0.25s, color 0.25s;
+  transition:
+    transform 0.45s var(--spring),
+    background-color 0.25s var(--spring),
+    color 0.25s var(--spring);
+}
+
+.kl-cv-btn svg {
+  transition: transform 0.45s var(--spring);
 }
 
 .kl-cv-btn:hover:not(:disabled) {
   background: var(--ink);
   color: var(--paper);
+}
+
+.kl-cv-btn:hover:not(:disabled) svg {
+  transform: translate(2px, -1px) scale(1.06);
+}
+
+.kl-cv-btn:active:not(:disabled) {
+  transform: scale(0.975);
 }
 
 .kl-cv-btn:disabled {
@@ -1681,6 +1937,18 @@ button.kl-row {
   font-size: 12px;
   font-weight: 600;
   font-family: var(--mono);
+  transition:
+    transform 0.45s var(--spring),
+    background-color 0.3s var(--spring),
+    color 0.3s var(--spring),
+    border-color 0.3s var(--spring);
+}
+
+.kl-panel-tag:hover {
+  transform: translateY(-2px);
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 
 .kl-case-study {
@@ -1702,12 +1970,24 @@ button.kl-row {
 
 .kl-case-grid {
   display: grid;
-  gap: 16px;
+  gap: 12px;
+}
+
+.kl-case-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--paper-2) 48%, var(--paper));
+  transition: border-color 0.45s var(--spring);
+}
+
+.kl-case-card:hover {
+  border-color: color-mix(in srgb, var(--ink) 32%, transparent);
 }
 
 .kl-case-item {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+  position: relative;
+  z-index: 2;
 }
 
 .kl-case-item h4 {
@@ -1745,14 +2025,32 @@ button.kl-row {
   padding: 18px 20px;
   font-size: 14px;
   font-weight: 700;
-  transition: background-color 0.3s, color 0.3s;
+  transition:
+    transform 0.45s var(--spring),
+    background-color 0.3s var(--spring),
+    color 0.3s var(--spring);
   display: flex;
+}
+
+.kl a.kl-btn-solid svg,
+.kl button.kl-btn-solid svg {
+  transition: transform 0.45s var(--spring);
 }
 
 .kl a.kl-btn-solid:hover,
 .kl button.kl-btn-solid:hover:not(:disabled) {
   color: var(--ink);
   background: transparent;
+}
+
+.kl a.kl-btn-solid:hover svg,
+.kl button.kl-btn-solid:hover:not(:disabled) svg {
+  transform: translate(3px, -1px) scale(1.06);
+}
+
+.kl a.kl-btn-solid:active,
+.kl button.kl-btn-solid:active:not(:disabled) {
+  transform: scale(0.975);
 }
 
 .kl button.kl-btn-solid:disabled {
@@ -2095,9 +2393,30 @@ button.kl-row {
   display: flex;
 }
 
+.kl-magnetic .kl-btn-outline {
+  transition:
+    transform 0.45s var(--spring),
+    background-color 0.3s var(--spring),
+    color 0.3s var(--spring);
+}
+
+.kl-btn-outline svg,
+.kl-btn-outline .kl-cta-arrow {
+  transition: transform 0.45s var(--spring);
+}
+
 .kl-btn-outline:hover:not(:disabled) {
   background: var(--ink);
   color: var(--paper);
+}
+
+.kl-btn-outline:hover:not(:disabled) svg,
+.kl-btn-outline:hover:not(:disabled) .kl-cta-arrow {
+  transform: translate(3px, -1px) scale(1.06);
+}
+
+.kl-magnetic .kl-btn-outline:active:not(:disabled) {
+  transform: scale(0.975);
 }
 
 .kl-btn-outline:disabled {
@@ -2495,6 +2814,10 @@ button.kl-row {
     justify-content: flex-start;
   }
 
+  .kl-ai-strip {
+    grid-template-columns: 1fr;
+  }
+
   .kl-work,
   .kl-writing,
   .kl-contact {
@@ -2690,8 +3013,24 @@ button.kl-row {
   .kl-doodle,
   .kl-draw,
   .kl-blink,
-  .kl-doodle-note {
-    animation: none;
+  .kl-doodle-note,
+  .kl-chip-led,
+  .kl-tw-caret {
+    animation: none !important;
+  }
+
+  .kl-spark-line,
+  .kl-spark-area,
+  .kl-tilt-surface,
+  .kl-magnetic {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .kl-nav--compact:not(:hover):not(:focus-within) .kl-nav-links {
+    max-width: 520px;
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .kl-reveal-line > span {
@@ -2847,13 +3186,49 @@ html.kl-is-loading .kl-doodle-note {
   background-size: 56px 56px;
   color: var(--ink);
   opacity: 1;
-  transition: opacity 0.52s var(--ease), transform 0.52s var(--ease);
+  transform: translateY(0%);
+  transition: transform 0.75s var(--spring), opacity 0.6s var(--spring);
 }
 
 .kl-loader.is-exiting {
-  opacity: 0;
-  transform: scale(1.015);
+  opacity: 1;
+  transform: translateY(-100%);
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kl-loader.is-exiting {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+.kl-loader-checklist {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.kl-loader-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.4s var(--spring);
+}
+
+.kl-loader-checklist li.is-ok {
+  color: var(--ink);
+}
+
+.kl-loader-checklist li.is-ok span:first-child {
+  color: var(--live);
+  font-weight: 700;
 }
 
 .kl-loader-center {
@@ -2864,7 +3239,7 @@ html.kl-is-loading .kl-doodle-note {
 }
 
 .kl-loader-meta {
-  width: 176px;
+  width: 192px;
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -148,6 +148,9 @@ export interface UiCopy {
     statusAria: string;
     loadingLabel: string;
     readyLabel: string;
+    stepDom: string;
+    stepFonts: string;
+    stepMedia: string;
   };
 }
 
@@ -301,6 +304,9 @@ export const uiCopy: Record<Lang, UiCopy> = {
       statusAria: 'Memuat portofolio',
       loadingLabel: 'MEMUAT PORTOFOLIO',
       readyLabel: 'SIAP',
+      stepDom: 'Dokumen siap',
+      stepFonts: 'Tipografi lokal',
+      stepMedia: 'Aset visual',
     },
   },
   en: {
@@ -452,6 +458,9 @@ export const uiCopy: Record<Lang, UiCopy> = {
       statusAria: 'Loading portfolio',
       loadingLabel: 'LOADING PORTFOLIO',
       readyLabel: 'READY',
+      stepDom: 'Document ready',
+      stepFonts: 'Local typography',
+      stepMedia: 'Visual assets',
     },
   },
 };

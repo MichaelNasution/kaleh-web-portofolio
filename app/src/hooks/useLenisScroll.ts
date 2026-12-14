@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import { createTimer } from 'animejs';
-import { notifyAnimeScrollContainers } from '../lib/scrollEngine';
+import {
+  notifyAnimeScrollContainers,
+  resetScrollVelocity,
+  updateScrollVelocity,
+} from '../lib/scrollEngine';
 
 /**
  * Integrasi Lenis (lerp 0.12) dengan loop RAF Anime.js createTimer()
@@ -26,7 +30,12 @@ export function useLenisScroll(locked: boolean) {
     });
 
     lenisRef.current = lenis;
-    lenis.on('scroll', notifyAnimeScrollContainers);
+    const handleLenisScroll = () => {
+      updateScrollVelocity(lenis.velocity ?? 0, lenis.scroll ?? window.scrollY);
+      notifyAnimeScrollContainers();
+    };
+
+    lenis.on('scroll', handleLenisScroll);
 
     const ticker = createTimer({
       autoplay: true,
@@ -37,9 +46,10 @@ export function useLenisScroll(locked: boolean) {
 
     return () => {
       ticker.revert();
-      lenis.off('scroll', notifyAnimeScrollContainers);
+      lenis.off('scroll', handleLenisScroll);
       lenis.destroy();
       lenisRef.current = null;
+      resetScrollVelocity();
     };
   }, []);
 

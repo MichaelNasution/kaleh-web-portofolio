@@ -9,41 +9,63 @@ interface StatementSectionProps {
   lang: Lang;
 }
 
+type StatementSegment =
+  | { kind: 'space'; text: string }
+  | { kind: 'token'; text: string; index: number; isAdapt: boolean };
+
 export function StatementSection({ lang }: StatementSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const lineRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const tokenRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const miniBarRef = useRef<HTMLElement | null>(null);
   const bottomBarRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  const lines = useMemo(
-    () => profileData.statement[lang].split('\n'),
-    [lang]
-  );
+  const { parsedLines, totalTokens } = useMemo(() => {
+    const rawLines = profileData.statement[lang].split('\n');
+    let nextIndex = 0;
+
+    const lines: StatementSegment[][] = rawLines.map((line) => {
+      const parts = line.split(/(\s+)/).filter(Boolean);
+      return parts.map((part) => {
+        if (/^\s+$/.test(part)) {
+          return { kind: 'space', text: part };
+        }
+        const segment: StatementSegment = {
+          kind: 'token',
+          text: part,
+          index: nextIndex,
+          isAdapt: part.includes('adapt'),
+        };
+        nextIndex += 1;
+        return segment;
+      });
+    });
+
+    return { parsedLines: lines, totalTokens: nextIndex };
+  }, [lang]);
 
   useEffect(() => {
-    lineRefs.current.length = lines.length;
+    tokenRefs.current.length = totalTokens;
 
     const applyProgress = (rawProgress: number, instant = false) => {
       const p = instant ? 1 : clamp01(rawProgress);
       progressRef.current = p;
 
-      const total = Math.max(1, lineRefs.current.length);
-      for (let i = 0; i < lineRefs.current.length; i++) {
-        const lineEl = lineRefs.current[i];
-        if (!lineEl) continue;
+      const total = Math.max(1, tokenRefs.current.length);
+      const span = Math.max(0.14, 2.2 / total);
 
-        const start = i / total;
-        const span = 1 / total;
-        const local = instant
-          ? 1
-          : clamp01((p - start * 0.72) / (span * 1.4));
-        const opacity = 0.16 + local * 0.84;
-        const translateY = (1 - local) * 6;
+      for (let i = 0; i < tokenRefs.current.length; i++) {
+        const tokenEl = tokenRefs.current[i];
+        if (!tokenEl) continue;
 
-        lineEl.style.opacity = opacity.toFixed(3);
-        lineEl.style.transform = `translateY(${translateY.toFixed(2)}px)`;
+        const start = (i / total) * 0.82;
+        const local = instant ? 1 : clamp01((p - start) / span);
+        const opacity = 0.14 + local * 0.86;
+        const translateY = (1 - local) * 4;
+
+        tokenEl.style.opacity = opacity.toFixed(3);
+        tokenEl.style.transform = `translateY(${translateY.toFixed(2)}px)`;
       }
 
       if (miniBarRef.current) {
@@ -99,7 +121,7 @@ export function StatementSection({ lang }: StatementSectionProps) {
       scrubTimer?.revert();
       motionMq.removeEventListener('change', onMotionChange);
     };
-  }, [lines]);
+  }, [totalTokens]);
 
   return (
     <section
@@ -124,26 +146,30 @@ export function StatementSection({ lang }: StatementSectionProps) {
 
         <pre className="kl-statement-text">
           <code>
-            {lines.map((line, index) => {
-              const isAdapt = line.includes('adapt()');
-
-              return (
-                <span
-                  key={`${line}-${index}`}
-                  ref={(el) => {
-                    lineRefs.current[index] = el;
-                  }}
-                  className={`kl-statement-line${isAdapt ? ' kl-statement-line--adapt' : ''}`}
-                  style={
-                    reducedMotion
-                      ? { opacity: 1, transform: 'translateY(0px)' }
-                      : { opacity: 0.16, transform: 'translateY(6px)' }
-                  }
-                >
-                  {line}
-                </span>
-              );
-            })}
+            {parsedLines.map((segments, lineIndex) => (
+              <span key={`line-${lineIndex}`} className="kl-statement-line">
+                {segments.map((seg, segIndex) =>
+                  seg.kind === 'space' ? (
+                    seg.text
+                  ) : (
+                    <span
+                      key={`tok-${lineIndex}-${segIndex}`}
+                      ref={(el) => {
+                        tokenRefs.current[seg.index] = el;
+                      }}
+                      className={`kl-statement-word${seg.isAdapt ? ' kl-statement-word--adapt' : ''}`}
+                      style={
+                        reducedMotion
+                          ? { opacity: 1, transform: 'translateY(0px)' }
+                          : { opacity: 0.14, transform: 'translateY(4px)' }
+                      }
+                    >
+                      {seg.text}
+                    </span>
+                  )
+                )}
+              </span>
+            ))}
           </code>
         </pre>
 
