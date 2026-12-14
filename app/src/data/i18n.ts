@@ -144,6 +144,11 @@ export interface UiCopy {
       contact: string;
     };
   };
+  loader: {
+    statusAria: string;
+    loadingLabel: string;
+    readyLabel: string;
+  };
 }
 
 export const uiCopy: Record<Lang, UiCopy> = {
@@ -292,6 +297,11 @@ export const uiCopy: Record<Lang, UiCopy> = {
         contact: 'KONTAK',
       },
     },
+    loader: {
+      statusAria: 'Memuat portofolio',
+      loadingLabel: 'MEMUAT PORTOFOLIO',
+      readyLabel: 'SIAP',
+    },
   },
   en: {
     nav: {
@@ -437,6 +447,11 @@ export const uiCopy: Record<Lang, UiCopy> = {
         articles: 'ARTICLES',
         contact: 'CONTACT',
       },
+    },
+    loader: {
+      statusAria: 'Loading portfolio',
+      loadingLabel: 'LOADING PORTFOLIO',
+      readyLabel: 'READY',
     },
   },
 };

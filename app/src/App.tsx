@@ -3,6 +3,7 @@ import type { Lang, ProjectItem } from './data/types';
 import { articlesData, getPublishedArticles } from './data/articles';
 import { profileData } from './data/profile';
 import { useLenisScroll } from './hooks/useLenisScroll';
+import { usePageReady } from './hooks/usePageReady';
 import { useScrollChoreo } from './hooks/useScrollChoreo';
 import { refreshAnimeScrollObservers } from './lib/scrollEngine';
 import { Navbar, type NavSection } from './components/Navbar';
@@ -16,6 +17,7 @@ import { ArticleReader } from './components/ArticleReader';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { MobileDock, type DockTab } from './components/MobileDock';
+import { PageLoader } from './components/PageLoader';
 import { ProjectDrawer } from './components/ProjectDrawer';
 import { ScrollRuler } from './components/ScrollRuler';
 
@@ -46,8 +48,9 @@ export function App() {
   const publishedArticles = useMemo(() => getPublishedArticles(), []);
   const hasArticles = publishedArticles.length > 0;
 
+  const pageReady = usePageReady();
   const isOverlayOpen = menuOpen || selectedProject !== null;
-  const lenisRef = useLenisScroll(isOverlayOpen);
+  const lenisRef = useLenisScroll(!pageReady.isReady || isOverlayOpen);
 
   useScrollChoreo(`${articleSlug ?? 'home'}-${lang}-${hasArticles ? '1' : '0'}`);
 
@@ -207,6 +210,12 @@ export function App() {
 
   return (
     <div className="kl">
+      <PageLoader
+        lang={lang}
+        phase={pageReady.phase}
+        progress={pageReady.progress}
+      />
+
       <Navbar
         lang={lang}
         onLangChange={setLang}
@@ -254,14 +263,14 @@ export function App() {
         lang={lang}
         lenisRef={lenisRef}
         hasArticles={hasArticles}
-        hidden={isOverlayOpen}
+        hidden={isOverlayOpen || !pageReady.isReady}
         articleSlug={articleSlug}
       />
 
       <MobileDock
         lang={lang}
         activeTab={activeDock}
-        hidden={isOverlayOpen}
+        hidden={isOverlayOpen || !pageReady.isReady}
         hasArticles={hasArticles}
         onNavigateSection={navigateToSection}
       />

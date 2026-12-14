@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" class="kl-root">
+<html lang="id" class="kl-root kl-is-loading">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -24,8 +24,149 @@
       content="Portofolio Michael Pratama Nasution (kalehh), AI Engineer — proyek pilihan, studi kasus AI, riwayat, keahlian, dan kontak."
     />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <script>
+      window.__KL_BOOT_TIME__ = performance.now();
+    </script>
+    <style id="kl-boot-style">
+      html.kl-is-loading,
+      html.kl-is-loading body {
+        margin: 0;
+        padding: 0;
+        background: #fdf0d5;
+        color: #003049;
+        overflow: hidden;
+      }
+      #kl-boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: #fdf0d5;
+        background-image:
+          linear-gradient(#00304912 1px, transparent 1px),
+          linear-gradient(90deg, #00304912 1px, transparent 1px);
+        background-position: top;
+        background-size: 56px 56px;
+        color: #003049;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      .kl-boot-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+      }
+      .kl-boot-ripple {
+        position: relative;
+        display: inline-block;
+        width: 96px;
+        height: 96px;
+        contain: layout style;
+      }
+      .kl-boot-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8%;
+        height: 8%;
+        border-radius: 50%;
+        border: 2px solid #003049;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        animation: kl-boot-ripple-out 2400ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .kl-boot-ring:nth-child(1) { animation-delay: 0ms; }
+      .kl-boot-ring:nth-child(2) { animation-delay: -800ms; }
+      .kl-boot-ring:nth-child(3) { animation-delay: -1600ms; }
+      @keyframes kl-boot-ripple-out {
+        0% { width: 8%; height: 8%; opacity: 0; }
+        18% { opacity: 0.9; }
+        100% { width: 100%; height: 100%; opacity: 0; }
+      }
+      .kl-boot-meta {
+        width: 176px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .kl-boot-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #0030498c;
+      }
+      .kl-boot-pct {
+        font-variant-numeric: tabular-nums;
+        color: #003049;
+      }
+      .kl-boot-track {
+        height: 1px;
+        width: 100%;
+        background: #00304924;
+        overflow: hidden;
+      }
+      .kl-boot-fill {
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: #003049;
+        transform-origin: left center;
+        transform: scaleX(0.08);
+      }
+      .kl-boot-foot {
+        position: absolute;
+        inset: auto clamp(20px, 2.2vw, 32px) 28px clamp(20px, 2.2vw, 32px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #00304959;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .kl-boot-ring {
+          animation: none;
+          opacity: 0.35;
+        }
+        .kl-boot-ring:nth-child(1) { width: 34%; height: 34%; opacity: 0.85; }
+        .kl-boot-ring:nth-child(2) { width: 66%; height: 66%; opacity: 0.5; }
+        .kl-boot-ring:nth-child(3) { width: 96%; height: 96%; opacity: 0.25; }
+      }
+    </style>
   </head>
   <body>
+    <div id="kl-boot-loader" aria-hidden="true">
+      <div class="kl-boot-center">
+        <span class="kl-boot-ripple">
+          <span class="kl-boot-ring"></span>
+          <span class="kl-boot-ring"></span>
+          <span class="kl-boot-ring"></span>
+        </span>
+        <div class="kl-boot-meta">
+          <div class="kl-boot-status">
+            <span>MEMUAT PORTOFOLIO</span>
+            <span class="kl-boot-pct">008%</span>
+          </div>
+          <div class="kl-boot-track">
+            <span class="kl-boot-fill"></span>
+          </div>
+        </div>
+      </div>
+      <div class="kl-boot-foot">
+        <span>kalehh</span>
+        <span>AI Engineer</span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
