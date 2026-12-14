@@ -9,17 +9,18 @@ Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produk
 - **Foto profil asli**: potongan rasio 4:5 dari `IMG_9226.JPG` disimpan di `app/public/images/profile.jpg`.
 - **Identitas & domisili**: `Michael Pratama Nasution` (`kalehh`), peran `AI Engineer`, domisili `Medan, Indonesia` (`Medan, ID` pada kartu identitas).
 - **Tautan sosial aktif**: GitHub (`github.com/MichaelNasution`), LinkedIn (`linkedin.com/in/michaelnasution`), dan Instagram (`instagram.com/michaelprtm_`).
-- **Pendidikan dasar**: `Institut Teknologi Del` (`Del Institute of Technology`).
+- **Email publik**: `mpnitdel@gmail.com`.
+- **Pendidikan**: `Sarjana Sistem Informasi (S1)` di `Institut Teknologi Del` (`2024 – Sekarang`) dan `Ilmu Pengetahuan Alam (IPA)` di `SMA Negeri 15 Medan` (`2021 – 2024`).
 - **Pernyataan & bio awal**: mengadaptasi ciri khas `adapt();` dan *"somewhere between AI, security, and software."* (dua bahasa `ID` / `EN`).
-- **Stack perangkat lunak terverifikasi**: `C`, `Java`, `JavaScript`, `TypeScript`, `React`, `JDBC`, `Data Mapper / ORM`, `HTML & CSS`, `Git & GitHub`.
+- **Stack perangkat lunak terverifikasi**: `C`, `Java`, `JavaScript`, `TypeScript`, `React`, `Laravel`, `Golang`, `JDBC`, `Data Mapper / ORM`, `HTML & CSS`, `Git & GitHub`.
 - **Struktur proyek placeholder**: 10 slot proyek (`Proyek 01`–`Proyek 10`) sesuai jumlah dan distribusi kategori referensi (`5 / 2 / 1 / 1 / 1`), dengan `Proyek 01` dan `Proyek 02` berstatus unggulan (*Featured*) dan dilengkapi ruang studi kasus AI.
 
 ---
 
 ## A. Materi Wajib untuk Recruiter (Belum Diisi)
 
-- [ ] **Email publik** (`app/src/data/profile.ts` → `email`)
-  - Mengisi alamat email aktif akan mengaktifkan formulir pesan `mailto:` serta tombol salin alamat di bagian Kontak dan panel Koneksi secara otomatis.
+- [x] **Email publik** (`app/src/data/profile.ts` → `email`)
+  - Terisi dengan `mpnitdel@gmail.com` sehingga formulir pesan `mailto:` serta tombol salin alamat di bagian Kontak dan panel Koneksi aktif otomatis.
 - [ ] **File PDF CV** (`app/public/cv/CV-Michael-Pratama-Nasution.pdf` + `app/src/data/profile.ts` → `cv.available`)
   - Simpan berkas PDF CV di `app/public/cv/CV-Michael-Pratama-Nasution.pdf` (atau sesuaikan `cv.filePath` dan `cv.fileName`), lalu ubah `available: false` menjadi `available: true` untuk mengaktifkan tombol unduh CV di bagian Proyek dan panel detail proyek.
 - [ ] **Proyek 01 & Proyek 02 (Unggulan + Studi Kasus AI)** (`app/src/data/projects.ts`)
@@ -38,12 +39,12 @@ Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produk
 
 ## B. Materi Pelengkap Profil & Riwayat (Belum Diisi / Perlu Verifikasi)
 
-- [ ] **Detail Pendidikan** (`app/src/data/resume.ts` → `educations`)
-  - Lengkapi nama Program Studi / Jurusan serta tahun masuk dan perkiraan lulus di Institut Teknologi Del (mis. `2023 – Sekarang`).
+- [x] **Detail Pendidikan** (`app/src/data/resume.ts` → `educations`)
+  - Terisi dengan `Sarjana Sistem Informasi (S1)` di Institut Teknologi Del (`2024 – Sekarang`) dan `Ilmu Pengetahuan Alam (IPA)` di SMA Negeri 15 Medan (`2021 – 2024`).
 - [ ] **Pengalaman** (`app/src/data/resume.ts` → `experiences`)
   - Isi pengalaman magang, riset, asisten laboratorium (bila relevan dengan organisasi di GitHub), proyek kampus unggulan, kompetisi, atau kepanitiaan/organisasi beserta institusi dan periodenya.
-- [ ] **Tambahan Stack AI/ML** (`app/src/data/resume.ts` → `technologies`)
-  - Tambahkan bahasa, pustaka, dan perkakas AI/ML yang dikuasai dan terbukti pada proyek (contoh: `Python`, `PyTorch`, `TensorFlow`, `Scikit-learn`, `LangChain`, `FastAPI`, `Docker`, dll.).
+- [ ] **Tambahan Stack AI/ML & Lainnya** (`app/src/data/resume.ts` → `technologies`)
+  - `Laravel` dan `Golang` sudah ditambahkan. Tambahkan bahasa, pustaka, dan perkakas AI/ML serta teknologi lainnya yang dikuasai dan terbukti pada proyek (contoh: `Python`, `PyTorch`, `TensorFlow`, `Scikit-learn`, `LangChain`, `FastAPI`, `Docker`, dll.) seiring penambahan proyek.
 - [ ] **Sertifikat & Bukti Dokumen** (`app/src/data/resume.ts` → `certificates`)
   - Isi daftar sertifikat pelatihan, kursus, atau kompetisi (nama, penerbit, tahun). Jika ada berkas PDF/JPG, simpan di `app/public/images/` lalu isi `documentUrl` agar tautannya aktif.
 - [ ] **Gambar Filmstrip Hero (6 frame)** (`app/public/images/filmstrip/frame-01..06` + `app/src/data/profile.ts` → `filmstripImages`)

@@ -47,16 +47,30 @@ export const resumeData: ResumeData = {
   educations: [
     {
       title: {
-        id: 'Mahasiswa — Program Studi (Menyusul)',
-        en: 'Undergraduate — Major (Pending)',
+        id: 'Sarjana Sistem Informasi (S1)',
+        en: 'Bachelor of Information Systems (S1)',
       },
       organization: {
         id: 'Institut Teknologi Del',
         en: 'Del Institute of Technology',
       },
       period: {
-        id: 'Aktif · Tahun menyusul',
-        en: 'Current · Years pending',
+        id: '2024 – Sekarang',
+        en: '2024 – Present',
+      },
+    },
+    {
+      title: {
+        id: 'Ilmu Pengetahuan Alam (IPA)',
+        en: 'Natural Sciences (IPA)',
+      },
+      organization: {
+        id: 'SMA Negeri 15 Medan',
+        en: 'SMA Negeri 15 Medan',
+      },
+      period: {
+        id: '2021 – 2024',
+        en: '2021 – 2024',
       },
     },
   ],
@@ -76,6 +90,8 @@ export const resumeData: ResumeData = {
     'JavaScript',
     'TypeScript',
     'React',
+    'Laravel',
+    'Golang',
     'JDBC',
     'Data Mapper / ORM',
     'HTML & CSS',

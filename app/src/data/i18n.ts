@@ -248,7 +248,7 @@ export const uiCopy: Record<Lang, UiCopy> = {
       backToTop: 'Kembali ke atas ↑',
       workLabel: 'Proyek',
       copyright: '© 2026 Michael Pratama Nasution. Hak cipta dilindungi.',
-      builtBy: 'Dirancang & dibangun untuk kalehh.',
+      builtBy: 'Dirancang & dibangun oleh kalehh.',
     },
     dock: {
       ariaLabel: 'Navigasi cepat',
@@ -376,7 +376,7 @@ export const uiCopy: Record<Lang, UiCopy> = {
       backToTop: 'Back to top ↑',
       workLabel: 'Work',
       copyright: '© 2026 Michael Pratama Nasution. All rights reserved.',
-      builtBy: 'Designed & built for kalehh.',
+      builtBy: 'Designed & built by kalehh.',
     },
     dock: {
       ariaLabel: 'Quick navigation',

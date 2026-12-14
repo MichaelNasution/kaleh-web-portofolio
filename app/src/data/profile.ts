@@ -24,7 +24,7 @@ export const profileData: ProfileData = {
     en: 'Open for AI internships & collaboration',
   },
   // Isi email publik Michael di bawah ini (contoh: "michael@example.com") untuk mengaktifkan mailto & tombol salin.
-  email: '',
+  email: 'mpnitdel@gmail.com',
   emailPlaceholder: 'email-michael@domain.com',
   // Ganti file foto di public/images/ lalu perbarui path di bawah ini.
   photoSrc: '/images/profile.jpg',
