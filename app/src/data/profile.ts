@@ -41,10 +41,10 @@ export const profileData: ProfileData = {
     { src: '/images/filmstrip/frame-05.svg', alt: 'Pratinjau karya 05' },
     { src: '/images/filmstrip/frame-06.svg', alt: 'Pratinjau karya 06' },
   ],
-  // Pernyataan personal yang muncul kata demi kata saat scroll.
+  // Pernyataan personal berupa blok kode yang muncul baris demi baris saat scroll.
   statement: {
-    id: '“Beradaptasi dan membangun — bergerak di persimpangan AI, keamanan, dan rekayasa perangkat lunak.”',
-    en: '“Adapt and build — working somewhere between AI, security, and software.”',
+    id: 'while (!success) {\n    if (failure) {\n        adapt();\n    }\n    tryAgain();\n}',
+    en: 'while (!success) {\n    if (failure) {\n        adapt();\n    }\n    tryAgain();\n}',
   },
   // Pengantar profil singkat setelah panel Tentang.
   introLead: {
