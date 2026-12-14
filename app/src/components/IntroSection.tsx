@@ -193,12 +193,23 @@ export function IntroSection({ lang }: IntroSectionProps) {
           );
         })}
       </p>
-      <div className="kl-intro-side" data-reveal="true">
-        <h2>{copy.eyebrow}</h2>
-        <h3>{copy.focusTitle}</h3>
-        <p>{profileData.introFocus[lang]}</p>
-        <h3>{copy.approachTitle}</h3>
-        <p>{profileData.introApproach[lang]}</p>
+      <div
+        className="kl-intro-card-slot"
+        data-card-slot="dest"
+        aria-hidden="true"
+      />
+      <div className="kl-intro-side">
+        <h2 data-reveal="true">{copy.eyebrow}</h2>
+        <div className="kl-intro-cols">
+          <div data-reveal="true">
+            <h3>{copy.focusTitle}</h3>
+            <p>{profileData.introFocus[lang]}</p>
+          </div>
+          <div data-reveal="true">
+            <h3>{copy.approachTitle}</h3>
+            <p>{profileData.introApproach[lang]}</p>
+          </div>
+        </div>
       </div>
     </section>
   );

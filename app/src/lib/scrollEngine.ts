@@ -36,6 +36,11 @@ export const scrollState: ScrollVelocityState = {
   lastTimestamp: 0,
 };
 
+/** Progress penerbangan kartu ID (0 = di Hero, 1 = mendarat di Intro). */
+export const cardFlight = {
+  progress: 0,
+};
+
 /** Memperbarui kecepatan dan arah scroll terkini dari instance Lenis tanpa re-render React. */
 export function updateScrollVelocity(velocity: number, scrollY: number): void {
   const safeVelocity = Number.isFinite(velocity) ? velocity : 0;

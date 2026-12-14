@@ -1,32 +1,35 @@
 import {
   useEffect,
   useRef,
-  useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from 'react';
 import { createTimeline, onScroll } from 'animejs';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { assetUrl } from '../lib/assetUrl';
-import { scrollState } from '../lib/scrollEngine';
+import { cardFlight, scrollState } from '../lib/scrollEngine';
 import { Magnetic } from './Magnetic';
-import { TiltSurface } from './TiltSurface';
 
 interface HeroSectionProps {
   lang: Lang;
   onNavigateSection: (sectionId: string) => void;
+  cardParallaxRef: RefObject<HTMLDivElement>;
 }
 
 const delayStyle = (delay: string) => ({ '--d': delay }) as CSSProperties;
 
-export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
+export function HeroSection({
+  lang,
+  onNavigateSection,
+  cardParallaxRef,
+}: HeroSectionProps) {
   const copy = uiCopy[lang].hero;
   const heroRef = useRef<HTMLElement | null>(null);
   const leftDoodleLayerRef = useRef<HTMLDivElement | null>(null);
   const rightDoodleLayerRef = useRef<HTMLDivElement | null>(null);
-  const cardParallaxRef = useRef<HTMLDivElement | null>(null);
   const filmTrackRef = useRef<HTMLDivElement | null>(null);
   const filmHoverRef = useRef(false);
   const pointerRef = useRef({
@@ -36,7 +39,6 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
     ty: 0,
     rafId: 0,
   });
-  const [colored, setColored] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -191,7 +193,12 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
         rightDoodleLayerRef.current.style.transform = `translate3d(${(p.nx * -24).toFixed(2)}px, ${(p.ny * -18).toFixed(2)}px, 0)`;
       }
       if (cardParallaxRef.current) {
-        cardParallaxRef.current.style.transform = `translate3d(${(p.nx * 14).toFixed(2)}px, ${(p.ny * 10).toFixed(2)}px, 0)`;
+        const weight = Math.max(0, 1 - cardFlight.progress * 1.4);
+        if (weight <= 0.001) {
+          cardParallaxRef.current.style.transform = '';
+        } else {
+          cardParallaxRef.current.style.transform = `translate3d(${(p.nx * 14 * weight).toFixed(2)}px, ${(p.ny * 10 * weight).toFixed(2)}px, 0)`;
+        }
       }
 
       p.rafId = window.requestAnimationFrame(tick);
@@ -223,8 +230,6 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
     ...profileData.filmstripImages,
     ...profileData.filmstripImages,
   ];
-
-  const toggleColor = () => setColored((prev) => !prev);
 
   return (
     <section
@@ -541,75 +546,11 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
         </div>
       </div>
 
-      <div className="kl-card-anchor">
-        <div ref={cardParallaxRef} className="kl-card-parallax">
-          <TiltSurface maxTilt={4.5} className="kl-idcard-tilt">
-            <div
-              className={`kl-idcard${colored ? ' is-colored' : ''}`}
-              role="button"
-              tabIndex={0}
-              aria-pressed={colored}
-              aria-label={colored ? copy.cardColorizeOff : copy.cardColorizeOn}
-              onClick={toggleColor}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  toggleColor();
-                }
-              }}
-            >
-          <div className="kl-idcard-top">
-            <span>
-              {copy.cardHeaderTop}
-              <br />
-              {copy.cardHeaderBottom}
-            </span>
-            <span style={{ fontSize: '10px' }}>{copy.cardBadge}</span>
-          </div>
-          <div className="kl-idcard-photo">
-            <div className="kl-idcard-print" aria-hidden="true">
-              <img
-                src={assetUrl('/images/fx3-camera.png')}
-                alt=""
-                className="kl-idcard-camera"
-                width={480}
-                height={375}
-              />
-            </div>
-            <img
-              src={assetUrl(profileData.photoSrc)}
-              alt={profileData.photoAlt[lang]}
-              className="kl-idcard-portrait"
-              width={96}
-              height={120}
-            />
-          </div>
-          <div className="kl-idcard-row kl-idcard-row--full">
-            <div>
-              <small>{copy.cardNameLabel}</small>
-              <b title={profileData.fullName}>{profileData.fullName}</b>
-            </div>
-          </div>
-          <div className="kl-idcard-row">
-            <div>
-              <small>{copy.cardNicknameLabel}</small>
-              <b>{profileData.nickname}</b>
-            </div>
-            <div>
-              <small>{copy.cardLocationLabel}</small>
-              <b>{profileData.shortLocation}</b>
-            </div>
-          </div>
-          <div className="kl-idcard-row kl-idcard-row--full kl-idcard-row--last">
-            <div>
-              <small>{copy.cardRoleLabel}</small>
-              <b>{profileData.role}</b>
-            </div>
-          </div>
-            </div>
-          </TiltSurface>
-        </div>
-      </div>
+      <div
+        className="kl-card-anchor kl-card-slot"
+        data-card-slot="origin"
+        aria-hidden="true"
+      />
 
       <div className="kl-hero-foot">
         <span>

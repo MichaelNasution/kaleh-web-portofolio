@@ -512,6 +512,10 @@ img {
 /* --------------------------------------------------------------------------
    Hero Section
    -------------------------------------------------------------------------- */
+#kl-main {
+  position: relative;
+}
+
 .kl-hero {
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
@@ -647,12 +651,67 @@ img {
   transform: translate(-50%);
 }
 
+.kl-card-slot {
+  width: var(--idcard-w, 230px);
+  height: var(--idcard-h, 330px);
+  pointer-events: none;
+}
+
+.kl-flycard-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.kl-flycard-layer.is-airborne {
+  z-index: 30;
+}
+
+.kl-flycard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+}
+
+.kl-flycard.is-flying {
+  will-change: transform;
+}
+
+.kl-flycard.is-flying .kl-idcard {
+  animation-play-state: paused;
+}
+
+.kl-flycard-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 50% 50%;
+  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at center,
+    #003049b3 0%,
+    #00304952 46%,
+    transparent 74%
+  );
+  filter: blur(18px);
+  pointer-events: none;
+  opacity: 0.28;
+}
+
 .kl-card-parallax {
   will-change: transform;
 }
 
 .kl-idcard-tilt {
   border-radius: 10px;
+  will-change: auto;
+}
+
+.kl-idcard-tilt:hover {
+  will-change: transform;
 }
 
 .kl-idcard {
@@ -669,7 +728,7 @@ img {
   position: relative;
   transform: rotate(-5deg);
   box-shadow:
-    0 30px 50px -20px #00304973,
+    0 14px 28px -14px #00304952,
     inset 0 2px #ffffff80;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -678,6 +737,10 @@ img {
 .kl-idcard:hover {
   animation-play-state: paused;
   transform: rotate(0) scale(1.04);
+}
+
+.kl-flycard.is-landed .kl-idcard:hover {
+  transform: rotate(-3.5deg) scale(1.04);
 }
 
 @keyframes kl-float {
@@ -937,8 +1000,10 @@ img {
 .kl-intro {
   position: relative;
   padding: clamp(100px, 16vh, 200px) var(--gutter);
-  grid-template-columns: 1.25fr 1fr;
-  gap: clamp(40px, 8vw, 140px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+  column-gap: clamp(40px, 6vw, 110px);
+  row-gap: clamp(56px, 9vh, 110px);
+  align-items: center;
   display: grid;
 }
 
@@ -971,17 +1036,32 @@ img {
   color: var(--ink);
 }
 
+.kl-intro-card-slot {
+  --intro-card-scale: 1.3;
+  justify-self: center;
+  width: calc(var(--idcard-w, 230px) * var(--intro-card-scale));
+  height: calc(var(--idcard-h, 330px) * var(--intro-card-scale));
+  pointer-events: none;
+}
+
 .kl-intro-side {
-  max-width: 360px;
-  padding-top: 0.6em;
+  grid-column: 1 / -1;
+  max-width: none;
+  padding-top: 0;
 }
 
 .kl-intro-side h2 {
   border-bottom: 1px solid var(--line);
-  margin: 0 0 40px;
+  margin: 0 0 36px;
   padding-bottom: 14px;
   font-size: 13px;
   font-weight: 700;
+}
+
+.kl-intro-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 96px);
 }
 
 .kl-intro-side h3 {
@@ -992,7 +1072,8 @@ img {
 
 .kl-intro-side p {
   color: #003049bf;
-  margin: 0 0 48px;
+  margin: 0;
+  max-width: 48ch;
   font-size: 14px;
   line-height: 1.55;
 }
@@ -2650,6 +2731,10 @@ button.kl-row {
   .kl-nav-copy {
     display: none;
   }
+
+  .kl-intro-card-slot {
+    --intro-card-scale: 1.15;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
@@ -2756,7 +2841,12 @@ button.kl-row {
 
   .kl-intro {
     grid-template-columns: 1fr;
+    row-gap: 40px;
     padding-block: 80px 40px;
+  }
+
+  .kl-intro-card-slot {
+    --intro-card-scale: 1.16;
   }
 
   .kl-intro-side {
@@ -2765,6 +2855,15 @@ button.kl-row {
 
   .kl-intro-side h2 {
     margin-bottom: 28px;
+  }
+
+  .kl-intro-cols {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .kl-intro-side p {
+    max-width: none;
   }
 
   .kl-statement {
@@ -3034,6 +3133,11 @@ button.kl-row {
   .kl-magnetic {
     transition: none !important;
     transform: none !important;
+  }
+
+  .kl-flycard,
+  .kl-flycard-shadow {
+    will-change: auto !important;
   }
 
   .kl-nav--compact:not(:hover):not(:focus-within) .kl-nav-links {

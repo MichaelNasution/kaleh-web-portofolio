@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Lang, ProjectItem } from './data/types';
 import { articlesData, getPublishedArticles } from './data/articles';
 import { profileData } from './data/profile';
@@ -8,6 +8,7 @@ import { useScrollChoreo } from './hooks/useScrollChoreo';
 import { refreshAnimeScrollObservers } from './lib/scrollEngine';
 import { Navbar, type NavSection } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { FlyingIdCard } from './components/FlyingIdCard';
 import { IntroSection } from './components/IntroSection';
 import { StatementSection } from './components/StatementSection';
 import { AboutStepsSection } from './components/AboutStepsSection';
@@ -44,6 +45,7 @@ export function App() {
   const [articleSlug, setArticleSlug] = useState<string | null>(() =>
     readArticleSlugFromLocation()
   );
+  const cardParallaxRef = useRef<HTMLDivElement | null>(null);
 
   const publishedArticles = useMemo(() => getPublishedArticles(), []);
   const hasArticles = publishedArticles.length > 0;
@@ -250,7 +252,12 @@ export function App() {
         />
       ) : (
         <main id="kl-main">
-          <HeroSection lang={lang} onNavigateSection={navigateToSection} />
+          <HeroSection
+            lang={lang}
+            onNavigateSection={navigateToSection}
+            cardParallaxRef={cardParallaxRef}
+          />
+          <FlyingIdCard lang={lang} parallaxRef={cardParallaxRef} />
           <IntroSection lang={lang} />
           <StatementSection lang={lang} />
           <AboutStepsSection lang={lang} lenisRef={lenisRef} />
