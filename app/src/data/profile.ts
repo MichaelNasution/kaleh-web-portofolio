@@ -49,7 +49,7 @@ export const profileData: ProfileData = {
   // Pengantar profil singkat setelah beranda (Hero).
   introLead: {
     id: 'Halo, saya Michael Pratama Nasution (kalehh) — mahasiswa Institut Teknologi Del di Medan yang bergerak di persimpangan AI, keamanan, dan rekayasa perangkat lunak.',
-    en: 'Hi, I’m Michael Pratama Nasution (kalehh) — a student at Del Institute of Technology in Medan working somewhere between AI, security, and software.',
+    en: 'I’m Michael, or kalehh. An Information Systems student at Del Institute of Technology, curious about how systems are built, secured, and made intelligent.',
   },
   introFocus: {
     id: 'Fokus membangun fondasi AI Engineering di atas arsitektur perangkat lunak yang bersih, pemrograman sistem, dan kesadaran keamanan.',

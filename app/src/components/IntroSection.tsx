@@ -11,6 +11,7 @@ interface IntroSectionProps {
 
 const INTRO_HIGHLIGHTS = [
   profileData.fullName,
+  'Michael',
   profileData.nickname,
   'Institut Teknologi Del',
   'Del Institute of Technology',
