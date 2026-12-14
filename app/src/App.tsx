@@ -160,7 +160,7 @@ export function App() {
 
       if (articleSlug !== null) {
         if (window.location.protocol !== 'file:') {
-          window.history.pushState({}, '', '/');
+          window.history.pushState({}, '', import.meta.env.BASE_URL);
         } else {
           window.location.hash = '';
         }
@@ -181,7 +181,11 @@ export function App() {
     setSelectedProject(null);
     setMenuOpen(false);
     if (window.location.protocol !== 'file:') {
-      window.history.pushState({}, '', `/articles/${encodeURIComponent(slug)}`);
+      window.history.pushState(
+        {},
+        '',
+        `${import.meta.env.BASE_URL}articles/${encodeURIComponent(slug)}`
+      );
     } else {
       window.location.hash = `#/articles/${encodeURIComponent(slug)}`;
     }

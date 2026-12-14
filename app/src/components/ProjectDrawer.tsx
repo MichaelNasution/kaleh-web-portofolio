@@ -4,6 +4,7 @@ import type { Lang, ProjectItem } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
+import { assetUrl } from '../lib/assetUrl';
 
 interface ProjectDrawerProps {
   lang: Lang;
@@ -112,7 +113,7 @@ export function ProjectDrawer({
           </h2>
 
           <div className="kl-panel-media">
-            <img src={project.thumbnail} alt={project.title} />
+            <img src={assetUrl(project.thumbnail)} alt={project.title} />
           </div>
 
           <p className="kl-panel-desc">{project.summary[lang]}</p>
@@ -194,7 +195,7 @@ export function ProjectDrawer({
             {profileData.cv.available ? (
               <a
                 className="kl-btn-outline"
-                href={profileData.cv.filePath}
+                href={assetUrl(profileData.cv.filePath)}
                 download={profileData.cv.fileName}
               >
                 <span>{copy.cvBtn}</span>

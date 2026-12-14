@@ -3,6 +3,7 @@ import { createTimeline, onScroll } from 'animejs';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+import { assetUrl } from '../lib/assetUrl';
 
 interface HeroSectionProps {
   lang: Lang;
@@ -369,7 +370,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
           {filmFrames.map((frame, index) => (
             <img
               key={`${frame.src}-${index}`}
-              src={frame.src}
+              src={assetUrl(frame.src)}
               alt=""
               loading="eager"
               width={210}
@@ -405,7 +406,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
           <div className="kl-idcard-photo">
             <div className="kl-idcard-print" aria-hidden="true">
               <img
-                src="/images/fx3-camera.png"
+                src={assetUrl('/images/fx3-camera.png')}
                 alt=""
                 className="kl-idcard-camera"
                 width={480}
@@ -413,7 +414,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
               />
             </div>
             <img
-              src={profileData.photoSrc}
+              src={assetUrl(profileData.photoSrc)}
               alt={profileData.photoAlt[lang]}
               className="kl-idcard-portrait"
               width={96}

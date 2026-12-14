@@ -5,6 +5,7 @@ import type { Lang, ProjectItem } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { projectsData } from '../data/projects';
+import { assetUrl } from '../lib/assetUrl';
 import { refreshAnimeScrollObservers } from '../lib/scrollEngine';
 
 interface ProjectsSectionProps {
@@ -136,7 +137,7 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
             {profileData.cv.available ? (
               <a
                 className="kl-cv-btn"
-                href={profileData.cv.filePath}
+                href={assetUrl(profileData.cv.filePath)}
                 download={profileData.cv.fileName}
               >
                 <span>{copy.cvBtn}</span>
@@ -183,7 +184,7 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
                   >
                     <img
                       className="kl-row-thumb"
-                      src={project.thumbnail}
+                      src={assetUrl(project.thumbnail)}
                       alt=""
                       width={64}
                       height={44}
@@ -226,7 +227,7 @@ export function ProjectsSection({ lang, onSelectProject }: ProjectsSectionProps)
       >
         {hoveredProject && (
           <>
-            <img src={hoveredProject.thumbnail} alt="" />
+            <img src={assetUrl(hoveredProject.thumbnail)} alt="" />
             <div className="kl-preview-body">
               <div className="kl-preview-tags">
                 {hoveredProject.tags.map((tag) => (

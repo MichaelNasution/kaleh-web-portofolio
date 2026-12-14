@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ArticleItem, Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
+import { assetUrl } from '../lib/assetUrl';
 
 interface ArticleReaderProps {
   lang: Lang;
@@ -54,7 +55,7 @@ export function ArticleReader({
         </header>
         <figure className="kl-article-cover">
           <img
-            src="/images/article-placeholder.svg"
+            src={assetUrl('/images/article-placeholder.svg')}
             alt={copy.notFoundTitle}
           />
         </figure>
@@ -104,7 +105,7 @@ export function ArticleReader({
 
       {article.coverImage && (
         <figure className="kl-article-cover">
-          <img src={article.coverImage} alt={article.title} />
+          <img src={assetUrl(article.coverImage)} alt={article.title} />
         </figure>
       )}
 
