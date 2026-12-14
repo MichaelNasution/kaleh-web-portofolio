@@ -457,7 +457,7 @@ export function HeroSection({ lang, onNavigateSection }: HeroSectionProps) {
           >
             {copy.viewProjectsCta}
           </button>
-          <button type="button" onClick={() => onNavigateSection('statement')}>
+          <button type="button" onClick={() => onNavigateSection('intro')}>
             {copy.scrollLabel}
           </button>
         </div>

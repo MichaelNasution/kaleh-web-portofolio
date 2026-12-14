@@ -46,10 +46,10 @@ export function IntroSection({ lang }: IntroSectionProps) {
         {renderHighlightedLead(profileData.introLead[lang])}
       </p>
       <div className="kl-intro-side" data-reveal="true">
-        <h3>{copy.eyebrow}</h3>
-        <h4>{copy.focusTitle}</h4>
+        <h2>{copy.eyebrow}</h2>
+        <h3>{copy.focusTitle}</h3>
         <p>{profileData.introFocus[lang]}</p>
-        <h4>{copy.approachTitle}</h4>
+        <h3>{copy.approachTitle}</h3>
         <p>{profileData.introApproach[lang]}</p>
       </div>
     </section>

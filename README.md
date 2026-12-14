@@ -9,7 +9,7 @@ Situs ini dirancang sebagai ruang dokumentasi karya, profil teknis, studi kasus 
 ## Bagian Utama
 
 - **Hero & Kartu Identitas** — Tipografi display, deretan pratinjau horizontal, kartu identitas interaktif, dan anotasi ilustrasi.
-- **Pernyataan & Profil** — Pernyataan personal berbasis progres gulir (*scroll-driven*), diikuti panel *Pengalaman*, *Pendidikan*, *Teknologi*, *Sertifikat*, *Koneksi*, serta pengantar singkat.
+- **Pengantar, Pernyataan & Profil** — Pengantar singkat setelah hero, pernyataan personal berbasis progres gulir (*scroll-driven*), serta panel *Pengalaman*, *Pendidikan*, *Teknologi*, *Sertifikat*, dan *Koneksi*.
 - **Proyek Pilihan & Studi Kasus AI** — Daftar karya bernomor dengan filter kategori, pratinjau hover, panel detail proyek (*drawer*), ruang studi kasus (masalah, kontribusi, pendekatan AI, evaluasi, hasil), serta akses unduh CV.
 - **Artikel & Halaman Baca** — Daftar tulisan dan halaman baca mandiri yang tampil otomatis saat artikel dipublikasikan.
 - **Kontak & Navigasi Responsif** — Formulir pesan `mailto:`, salin alamat cepat, tautan sosial, menu layar penuh, dan *bottom dock* untuk seluler.

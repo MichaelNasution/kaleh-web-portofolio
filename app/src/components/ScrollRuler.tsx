@@ -295,9 +295,9 @@ export function ScrollRuler({
 
     const descriptors: Array<{ id: string; label: string }> = [
       { id: 'home', label: copy.sections.home },
+      { id: 'intro', label: copy.sections.intro },
       { id: 'statement', label: copy.sections.statement },
       { id: 'about', label: copy.sections.about },
-      { id: 'intro', label: copy.sections.intro },
       { id: 'work', label: copy.sections.work },
       ...(hasArticles ? [{ id: 'articles', label: copy.sections.articles }] : []),
       { id: 'contact', label: copy.sections.contact },

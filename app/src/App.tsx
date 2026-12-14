@@ -7,9 +7,9 @@ import { useScrollChoreo } from './hooks/useScrollChoreo';
 import { refreshAnimeScrollObservers } from './lib/scrollEngine';
 import { Navbar, type NavSection } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { IntroSection } from './components/IntroSection';
 import { StatementSection } from './components/StatementSection';
 import { AboutStepsSection } from './components/AboutStepsSection';
-import { IntroSection } from './components/IntroSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ArticlesSection } from './components/ArticlesSection';
 import { ArticleReader } from './components/ArticleReader';
@@ -227,9 +227,9 @@ export function App() {
       ) : (
         <main id="kl-main">
           <HeroSection lang={lang} onNavigateSection={navigateToSection} />
+          <IntroSection lang={lang} />
           <StatementSection lang={lang} />
           <AboutStepsSection lang={lang} lenisRef={lenisRef} />
-          <IntroSection lang={lang} />
           <ProjectsSection lang={lang} onSelectProject={setSelectedProject} />
           <ArticlesSection
             lang={lang}

@@ -46,7 +46,7 @@ export const profileData: ProfileData = {
     id: 'while (!success) {\n    if (failure) {\n        adapt();\n    }\n    tryAgain();\n}',
     en: 'while (!success) {\n    if (failure) {\n        adapt();\n    }\n    tryAgain();\n}',
   },
-  // Pengantar profil singkat setelah panel Tentang.
+  // Pengantar profil singkat setelah beranda (Hero).
   introLead: {
     id: 'Halo, saya Michael Pratama Nasution (kalehh) — mahasiswa Institut Teknologi Del di Medan yang bergerak di persimpangan AI, keamanan, dan rekayasa perangkat lunak.',
     en: 'Hi, I’m Michael Pratama Nasution (kalehh) — a student at Del Institute of Technology in Medan working somewhere between AI, security, and software.',

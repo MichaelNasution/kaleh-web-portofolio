@@ -34,6 +34,12 @@ export interface UiCopy {
     doodleRightLine1: string;
     doodleRightLine2: string;
   };
+  intro: {
+    sectionAria: string;
+    eyebrow: string;
+    focusTitle: string;
+    approachTitle: string;
+  };
   statement: {
     sectionAria: string;
     scrollHint: string;
@@ -48,12 +54,6 @@ export interface UiCopy {
     step5: string;
     pendingDoc: string;
     pendingLink: string;
-  };
-  intro: {
-    sectionAria: string;
-    eyebrow: string;
-    focusTitle: string;
-    approachTitle: string;
   };
   projects: {
     sectionTitle: string;
@@ -136,9 +136,9 @@ export interface UiCopy {
     jumpToPrefix: string;
     sections: {
       home: string;
+      intro: string;
       statement: string;
       about: string;
-      intro: string;
       work: string;
       articles: string;
       contact: string;
@@ -181,6 +181,12 @@ export const uiCopy: Record<Lang, UiCopy> = {
       doodleRightLine1: 'train model',
       doodleRightLine2: 'eval metrics',
     },
+    intro: {
+      sectionAria: 'Pengantar profil',
+      eyebrow: '( Pengantar )',
+      focusTitle: 'Fokus',
+      approachTitle: 'Pendekatan',
+    },
     statement: {
       sectionAria: 'Pernyataan personal',
       scrollHint: 'GULIR',
@@ -195,12 +201,6 @@ export const uiCopy: Record<Lang, UiCopy> = {
       step5: '(5) Koneksi',
       pendingDoc: 'Dokumen menyusul',
       pendingLink: 'Tautan menyusul',
-    },
-    intro: {
-      sectionAria: 'Pengantar profil',
-      eyebrow: '( Pengantar )',
-      focusTitle: 'Fokus',
-      approachTitle: 'Pendekatan',
     },
     projects: {
       sectionTitle: 'Proyek pilihan',
@@ -284,9 +284,9 @@ export const uiCopy: Record<Lang, UiCopy> = {
       jumpToPrefix: 'Lompat ke',
       sections: {
         home: 'BERANDA',
+        intro: 'PENGANTAR',
         statement: 'PERNYATAAN',
         about: 'TENTANG',
-        intro: 'PENGANTAR',
         work: 'PROYEK',
         articles: 'ARTIKEL',
         contact: 'KONTAK',
@@ -327,6 +327,12 @@ export const uiCopy: Record<Lang, UiCopy> = {
       doodleRightLine1: 'train model',
       doodleRightLine2: 'eval metrics',
     },
+    intro: {
+      sectionAria: 'Profile introduction',
+      eyebrow: '( Introduction )',
+      focusTitle: 'Focus',
+      approachTitle: 'Approach',
+    },
     statement: {
       sectionAria: 'Personal statement',
       scrollHint: 'SCROLL',
@@ -341,12 +347,6 @@ export const uiCopy: Record<Lang, UiCopy> = {
       step5: '(5) Connect',
       pendingDoc: 'Document pending',
       pendingLink: 'Link pending',
-    },
-    intro: {
-      sectionAria: 'Profile introduction',
-      eyebrow: '( Introduction )',
-      focusTitle: 'Focus',
-      approachTitle: 'Approach',
     },
     projects: {
       sectionTitle: 'Selected projects',
@@ -430,9 +430,9 @@ export const uiCopy: Record<Lang, UiCopy> = {
       jumpToPrefix: 'Jump to',
       sections: {
         home: 'HOME',
+        intro: 'INTRO',
         statement: 'STATEMENT',
         about: 'ABOUT',
-        intro: 'INTRO',
         work: 'PROJECTS',
         articles: 'ARTICLES',
         contact: 'CONTACT',
