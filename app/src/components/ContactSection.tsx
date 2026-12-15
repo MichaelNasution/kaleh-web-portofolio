@@ -1,14 +1,16 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { Lang } from '../data/types';
 import { uiCopy } from '../data/i18n';
 import { profileData } from '../data/profile';
 import { useCopyEmail } from '../hooks/useCopyEmail';
+import { ContactPortrait } from './ContactPortrait';
 
 interface ContactSectionProps {
   lang: Lang;
 }
 
 export function ContactSection({ lang }: ContactSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const copy = uiCopy[lang].contact;
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
@@ -32,11 +34,13 @@ export function ContactSection({ lang }: ContactSectionProps) {
   return (
     <section
       id="contact"
+      ref={sectionRef}
       data-choreo="true"
       className="kl-contact"
       aria-labelledby="kl-contact-title"
     >
       <span className="kl-choreo-rule" data-draw-rule="true" aria-hidden="true" />
+      <ContactPortrait sectionRef={sectionRef} />
       <div className="kl-section-head" data-draw-eyebrow="true">
         <span className="kl-label">{copy.eyebrow}</span>
         <span className="kl-label">

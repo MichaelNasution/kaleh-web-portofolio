@@ -85,15 +85,17 @@ export function IntroSection({ lang }: IntroSectionProps) {
 
     const applyProgress = (rawProgress: number, instant = false) => {
       const p = instant ? 1 : clamp01(rawProgress);
+      const fadeWindow = 1.6;
+      const denom = totalUnits + fadeWindow;
 
       for (let i = 0; i < wordRefs.current.length; i++) {
         const wordEl = wordRefs.current[i];
         const meta = tokenUnits[i];
         if (!wordEl || !meta) continue;
 
-        const start = meta.startUnit / totalUnits;
-        const end = Math.min(1, (meta.startUnit + meta.unitCount + 1.4) / totalUnits);
-        const span = Math.max(0.08, end - start);
+        const start = meta.startUnit / denom;
+        const end = (meta.startUnit + meta.unitCount + fadeWindow) / denom;
+        const span = Math.max(0.001, end - start);
         const local = instant ? 1 : clamp01((p - start) / span);
         const opacity = 0.14 + local * 0.86;
 
@@ -105,6 +107,7 @@ export function IntroSection({ lang }: IntroSectionProps) {
     setReducedMotion(motionMq.matches);
 
     let scrubTimer: ReturnType<typeof createTimer> | null = null;
+    let active = true;
 
     const setupScrub = () => {
       scrubTimer?.revert();
@@ -120,16 +123,16 @@ export function IntroSection({ lang }: IntroSectionProps) {
 
       const rect = el.getBoundingClientRect();
       const vh = Math.max(1, window.innerHeight);
-      const initialProgress = clamp01((vh * 0.88 - rect.top) / (vh * 0.58));
+      const initialProgress = clamp01((vh * 0.9 - rect.top) / (vh * 0.46));
       applyProgress(initialProgress, false);
 
       scrubTimer = createTimer({
         duration: 1000,
         autoplay: onScroll({
           target: el,
-          enter: { container: '88%', target: 'top' },
-          leave: { container: '30%', target: 'top' },
-          sync: 0.2,
+          enter: { container: '90%', target: 'top' },
+          leave: { container: '44%', target: 'top' },
+          sync: true,
         }),
         onUpdate: (self) => {
           applyProgress(self.progress, false);
@@ -139,6 +142,10 @@ export function IntroSection({ lang }: IntroSectionProps) {
 
     setupScrub();
 
+    document.fonts?.ready.then(() => {
+      if (active) setupScrub();
+    });
+
     const onMotionChange = (event: MediaQueryListEvent) => {
       setReducedMotion(event.matches);
       setupScrub();
@@ -146,6 +153,7 @@ export function IntroSection({ lang }: IntroSectionProps) {
     motionMq.addEventListener('change', onMotionChange);
 
     return () => {
+      active = false;
       scrubTimer?.revert();
       motionMq.removeEventListener('change', onMotionChange);
     };

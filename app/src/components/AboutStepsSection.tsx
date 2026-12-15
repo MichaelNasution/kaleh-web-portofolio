@@ -65,7 +65,7 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
       (entries) => {
         setSectionInView(entries.some((entry) => entry.isIntersecting));
       },
-      { threshold: 0, rootMargin: '0px 0px -10% 0px' }
+      { threshold: 0, rootMargin: '0px 0px -84% 0px' }
     );
     io.observe(el);
 
@@ -107,7 +107,7 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
   }, []);
 
   useEffect(() => {
-    if (window.innerWidth <= 767) return;
+    if (window.innerWidth <= 767 || !sectionInView) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const root = sectionRef.current;
@@ -140,7 +140,7 @@ export function AboutStepsSection({ lang, lenisRef }: AboutStepsSectionProps) {
         item.style.transform = '';
       }
     };
-  }, [activeStep, lang]);
+  }, [activeStep, sectionInView, lang]);
 
   const jumpToStep = (index: number) => {
     setActiveStep(index);
