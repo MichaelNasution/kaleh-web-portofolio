@@ -1,49 +1,57 @@
-# Portofolio Lokal — Michael Pratama Nasution (kalehh)
+# Panduan pengembangan portofolio kalehh
 
-Portofolio AI Engineer berbasis React + TypeScript + Vite dengan CSS kustom, ikon Lucide, font lokal (`Inter Tight`, `JetBrains Mono`, `Caveat`), dan perilaku scroll Lenis + GSAP ScrollTrigger. Seluruh konten berjalan lokal tanpa database, login, atau layanan pihak ketiga.
+[Aplikasi publik](https://michaelnasution.github.io/kaleh-web-portofolio/) · [README utama](../README.md) · [Daftar materi](../TODO_CONTENT.md)
 
-## Cara Menjalankan & Membangun
+## Menjalankan aplikasi
 
-Jalankan perintah berikut dari dalam folder `app/`:
+Jalankan perintah dari direktori `app/`. Workflow GitHub Pages menggunakan Node.js 20 dan npm. Gunakan `npm ci` agar versi dependensi mengikuti lockfile.
 
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-Untuk membangun versi produksi statis ke folder `app/dist`:
+Untuk memeriksa TypeScript, membuat build produksi di `dist/`, lalu meninjau hasilnya, jalankan perintah berikut dan buka URL yang dicetak Vite.
 
-```bash
+```sh
 npm run build
+npm run preview
 ```
 
-Untuk meninjau hasil build produksi melalui server statis lokal (disarankan dibandingkan membuka `index.html` langsung dari disk):
+## Struktur dan animasi
 
-```bash
-npx serve dist
+[App.tsx](src/App.tsx) mengatur bahasa, navigasi, dan halaman artikel. Komponen React berada di [src/components](src/components/). Warna, tipografi, tata letak responsif, serta aturan `prefers-reduced-motion` terpusat di [portfolio.css](src/styles/portfolio.css).
+
+| Bagian | Cara kerja |
+| --- | --- |
+| Gulir | [useLenisScroll](src/hooks/useLenisScroll.ts) mengatur Lenis. [useScrollChoreo](src/hooks/useScrollChoreo.ts) memakai Anime.js 5 untuk memunculkan elemen saat masuk layar. |
+| Kartu identitas | [FlyingIdCard](src/components/FlyingIdCard.tsx) mengukur penanda posisi di Hero dan Intro. Simulasi pegas mengikuti progres gulir dan membagikannya melalui [scrollEngine](src/lib/scrollEngine.ts). |
+| Teks | [IntroSection](src/components/IntroSection.tsx) mengatur kemunculan kata mengikuti posisi gulir. [AboutStepsSection](src/components/AboutStepsSection.tsx) memicu animasi paragraf dan daftar saat panel terlihat. |
+| Penggaris dan tinta | [ScrollRuler](src/components/ScrollRuler.tsx) memakai [blockShader](src/lib/blockShader.ts). [ContactPortrait](src/components/ContactPortrait.tsx) memakai [inkBleedRenderer](src/lib/inkBleedRenderer.ts). Keduanya mendukung WebGL dan Canvas 2D. [InkWordmark](src/components/InkWordmark.tsx) menangani tulisan di footer. |
+
+Setelah mengubah animasi, coba gulir turun dan naik, lompat lewat navigasi, lalu ganti bahasa. Periksa juga tampilan seluler dan mode pengurangan gerakan. Dalam mode ini, kartu berpindah langsung dan potret tampil statis.
+
+## Memperbarui konten
+
+| Materi | Lokasi dan langkah |
+| --- | --- |
+| Profil dan kontak | Edit [profile.ts](src/data/profile.ts) untuk bio, `email`, dan `socials`. Formulir membuka aplikasi email melalui `mailto:`. Tombol salin memakai alamat yang sama. |
+| Foto dan filmstrip | Atur `photoSrc` dan `filmstripImages` di profil. Foto kartu memakai [profile.jpg](public/images/profile.jpg). Potret Kontak memakai [PNG transparan](public/images/contact-portrait.png) terpisah dengan rasio 1150 × 1400. |
+| CV | Simpan PDF di `public/cv/CV-Michael-Pratama-Nasution.pdf`. Cocokkan `cv.filePath` dan `cv.fileName`, lalu aktifkan `cv.available`. |
+| Riwayat | Perbarui pengalaman, pendidikan, teknologi, dan sertifikat di [resume.ts](src/data/resume.ts). Isi `documentUrl` jika bukti sertifikat tersedia. |
+| Proyek | Ganti contoh di [projects.ts](src/data/projects.ts), tambahkan gambar 16:10 di `public/images/projects/`, lalu isi `demoUrl` dan `repoUrl`. Dua entri unggulan menyediakan kolom masalah, kontribusi, pendekatan AI, evaluasi, dan hasil. |
+| Artikel | Isi [articles.ts](src/data/articles.ts) dan gunakan slug unik. Entri dengan `published: true` muncul di daftar. Menu Artikel muncul setelah ada publikasi pertama. |
+| Teks antarmuka | Perbarui versi Indonesia dan Inggris di [i18n.ts](src/data/i18n.ts). |
+
+## Deployment GitHub Pages
+
+[Workflow deployment](../.github/workflows/deploy-pages.yml) berjalan setiap ada push ke `main` atau saat dijalankan manual. Untuk menguji jalur aset yang sama secara lokal, gunakan perintah berikut dari `app/`.
+
+```sh
+npm run build -- --base=/kaleh-web-portofolio/
+npm run preview -- --base=/kaleh-web-portofolio/
 ```
 
-## Panduan Singkat Mengganti Konten
+Buka jalur `/kaleh-web-portofolio/` pada server lokal. Untuk aset dari `public/` yang dirujuk lewat kode, gunakan [assetUrl](src/lib/assetUrl.ts) agar URL mengikuti direktori situs.
 
-Anda tidak perlu mengubah komponen layout untuk mengisi materi portofolio. Cukup edit file data dan aset lokal berikut (lihat daftar lengkap materi yang belum diisi di `../TODO_CONTENT.md`):
-
-1. **Profil, bio, foto, pernyataan, email, tautan sosial, dan CV:**
-   - Edit `src/data/profile.ts`
-   - Letakkan foto profil di `public/images/` lalu perbarui `photoSrc` (saat ini sudah terisi `profile.jpg`)
-   - Letakkan gambar deretan horizontal hero di `public/images/filmstrip/` lalu perbarui `filmstripImages`
-   - Isi `email` untuk mengaktifkan formulir `mailto:` dan tombol salin alamat secara otomatis
-   - Perbarui `socials` bila ada tambahan tautan di luar GitHub, LinkedIn, dan Instagram yang sudah terpasang
-   - Letakkan PDF CV di `public/cv/CV-Michael-Pratama-Nasution.pdf` dengan `filePath: '/cv/CV-Michael-Pratama-Nasution.pdf'` lalu ubah `cv.available` menjadi `true` agar tombol unduh CV aktif di bagian Proyek dan panel detail proyek
-
-2. **Pengalaman, pendidikan, teknologi, dan sertifikat:**
-   - Edit `src/data/resume.ts`
-   - Jika memiliki file sertifikat (PDF/JPG), simpan di `public/images/` lalu isi `documentUrl`
-
-3. **Proyek dan studi kasus AI:**
-   - Edit `src/data/projects.ts`
-   - Tersedia 10 slot placeholder (`Proyek 01`–`Proyek 10`) mengikuti distribusi kategori referensi (`5 / 2 / 1 / 1 / 1`), dengan ruang studi kasus AI lengkap (`problem`, `contribution`, `aiApproach`, `evaluation`, `outcome`) pada `Proyek 01` dan `Proyek 02`
-   - Ganti gambar pratinjau (rasio 16:10) di `public/images/projects/` dan isi `demoUrl` / `repoUrl` bila sudah tersedia
-
-4. **Artikel lokal:**
-   - Edit `src/data/articles.ts`
-   - Ubah `published: false` menjadi `published: true` (atau tambah artikel baru) agar daftar artikel dan tautan **Artikel** pada navbar, menu mobile, footer, serta dock bawah muncul otomatis
+Workflow menyalin `index.html` menjadi `404.html` dan menambahkan `.nojekyll` sebelum mengunggah `dist/`. Saat tautan artikel dibuka langsung, GitHub Pages dapat mengirim status HTTP 404 meski React berhasil menampilkan artikel melalui halaman cadangan.

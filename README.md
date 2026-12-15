@@ -1,47 +1,41 @@
-# kalehh — Web Portfolio
+# kalehh — Michael Pratama Nasution
 
-Repositori kode sumber untuk situs portofolio pribadi **Michael Pratama Nasution** (`kalehh`) — **AI Engineer**.
+[Visit the portfolio](https://michaelnasution.github.io/kaleh-web-portofolio/) · [Developer guide (Bahasa Indonesia)](app/README.md) · [Content checklist](TODO_CONTENT.md)
 
-## Tentang
+I'm Michael, an Information Systems student at Del Institute of Technology. I'm based in Medan, Indonesia. This is my personal site for sharing my work and writing about AI engineering, software architecture, and security.
 
-Situs ini dirancang sebagai ruang dokumentasi karya, profil teknis, studi kasus AI, dan tulisan pribadi yang ringkas serta mudah ditinjau pada desktop maupun perangkat seluler. Seluruh konten dikelola secara terstruktur di dalam repositori dengan dukungan antarmuka dua bahasa (`ID` / `EN`) dan preferensi aksesibilitas `prefers-reduced-motion`.
+[![Portfolio homepage with an interactive ID card over a filmstrip of AI illustrations](docs/home.png)](https://michaelnasution.github.io/kaleh-web-portofolio/)
 
-## Bagian Utama
+## Exploring the site
 
-- **Hero & Kartu Identitas** — Tipografi display, deretan pratinjau horizontal, kartu identitas interaktif, dan anotasi ilustrasi.
-- **Pengantar, Pernyataan & Profil** — Pengantar singkat setelah hero, pernyataan personal berbasis progres gulir (*scroll-driven*), serta panel *Pengalaman*, *Pendidikan*, *Teknologi*, *Sertifikat*, dan *Koneksi*.
-- **Proyek Pilihan & Studi Kasus AI** — Daftar karya bernomor dengan filter kategori, pratinjau hover, panel detail proyek (*drawer*), ruang studi kasus (masalah, kontribusi, pendekatan AI, evaluasi, hasil), serta akses unduh CV.
-- **Artikel & Halaman Baca** — Daftar tulisan dan halaman baca mandiri yang tampil otomatis saat artikel dipublikasikan.
-- **Kontak & Navigasi Responsif** — Formulir pesan `mailto:`, salin alamat cepat, tautan sosial, menu layar penuh, dan *bottom dock* untuk seluler.
+The design borrows from printed ID cards, contact sheets, and ink on cream paper. Scroll from Home to the introduction to see the same card lift off the filmstrip and land beside my bio. Click the card or press **Enter** or **Space** to switch the photo between monochrome and color.
 
-## Teknologi & Desain
+- The scroll ruler tracks your position. The About section walks through experience, education, tools, certificates, and connections.
+- The Projects section currently has ten filterable placeholder entries. The two featured entries have space for AI case studies. The CV download and article list are pending content.
+- In Contact, scrolling reveals a halftone portrait in spreading patches of ink. An animated wordmark closes the page. Copy the email address or use the form to open a draft in your email app.
 
-| Aspek | Implementasi |
+The site opens in Indonesian and includes an English language switch. With reduced motion enabled, the card changes position without flying and the portrait appears without the reveal animation.
+
+## Built with
+
+| Area | Implementation |
 | --- | --- |
-| Inti | React 18, TypeScript, Vite 6 |
-| Gaya & Warna | CSS kustom (`#F8F5EF`, `#EFE9DD`, `#140605`, `#1CB5FF`) |
-| Tipografi | Inter Tight, Plus Jakarta Sans, JetBrains Mono, Caveat (`@fontsource`) |
-| Gerakan & Ikon | Lenis, GSAP + ScrollTrigger, Lucide React |
-| Bahasa | Indonesia (`ID`, bawaan) & Inggris (`EN`) |
+| Application | React 18, TypeScript, Vite 6 |
+| Motion | Lenis, Anime.js 5, and a custom spring for the ID card |
+| Rendering | WebGL with Canvas 2D fallbacks for the portrait and scroll ruler |
+| Visual design | Custom CSS, cream paper (`#FDF0D5`), navy ink (`#003049`), blue accents (`#669BBC`) |
+| Type and icons | Inter Tight, Plus Jakarta Sans, JetBrains Mono, Caveat, Lucide React |
 
-## Struktur Repositori
+## Run locally
 
-```text
-kaleh-web-portofolio/
-├── TODO_CONTENT.md      # Daftar materi personal, proyek, dan hosting yang menyusul
-└── app/
-    ├── public/          # Favicon, aset visual, dan direktori CV
-    └── src/
-        ├── components/  # Komponen bagian halaman & panel detail proyek
-        ├── data/        # Data profil, riwayat, proyek, artikel, dan i18n
-        ├── hooks/       # Integrasi smooth scroll Lenis + GSAP ScrollTrigger
-        └── styles/      # Stylesheet utama portofolio
+With Node.js and npm installed, run these commands from the repository root.
+
+```sh
+cd app
+npm ci
+npm run dev
 ```
 
-## Status
+The [application guide](app/README.md) covers the source layout, content updates, and production builds. Pushes to `main` trigger the [GitHub Pages workflow](.github/workflows/deploy-pages.yml).
 
-Arsitektur tampilan, navigasi, identitas profil terverifikasi (foto profil, domisili Medan, Institut Teknologi Del, serta tautan sosial GitHub, LinkedIn, dan Instagram), dan struktur 10 slot proyek placeholder telah terpasang. Pengisian materi yang masih tertunda (email publik, berkas CV, proyek nyata, riwayat detail, sertifikat, artikel, serta rilis hosting) dicatat lengkap pada [TODO_CONTENT.md](TODO_CONTENT.md).
-
----
-
-© 2026 Michael Pratama Nasution (`kalehh`) · Repositori kode sumber portofolio pribadi, bukan template untuk penggunaan umum.
+© 2026 Michael Pratama Nasution (kalehh). This repository contains my personal portfolio and assets. It is not a general-purpose template.

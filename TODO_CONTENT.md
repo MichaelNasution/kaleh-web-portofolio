@@ -1,6 +1,6 @@
 # Daftar Materi & Pekerjaan Lanjutan — Portofolio kalehh
 
-Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produksi/hosting yang **belum diisi atau belum dikerjakan**. Seluruh data terstruktur dapat diisi bertahap melalui berkas di `app/src/data/` dan `app/public/` tanpa perlu mengubah komponen tata letak.
+Daftar ini melacak materi yang sudah tersedia dan pekerjaan yang masih tersisa. Lihat [panduan aplikasi](app/README.md) untuk memperbarui konten dan menguji build.
 
 ---
 
@@ -17,7 +17,7 @@ Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produk
 
 ---
 
-## A. Materi Wajib untuk Recruiter (Belum Diisi)
+## A. Materi Wajib untuk Recruiter
 
 - [x] **Email publik** (`app/src/data/profile.ts` → `email`)
   - Terisi dengan `mpnitdel@gmail.com` sehingga formulir pesan `mailto:` serta tombol salin alamat di bagian Kontak dan panel Koneksi aktif otomatis.
@@ -37,7 +37,7 @@ Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produk
 
 ---
 
-## B. Materi Pelengkap Profil & Riwayat (Belum Diisi / Perlu Verifikasi)
+## B. Materi Pelengkap Profil & Riwayat
 
 - [x] **Detail Pendidikan** (`app/src/data/resume.ts` → `educations`)
   - Terisi dengan `Sarjana Sistem Informasi (S1)` di Institut Teknologi Del (`2024 – Sekarang`) dan `Ilmu Pengetahuan Alam (IPA)` di SMA Negeri 15 Medan (`2021 – 2024`).
@@ -64,10 +64,12 @@ Dokumen ini mencatat seluruh materi personal, proyek, aset, serta langkah produk
 
 ---
 
-## D. Rilis, Hosting & Optimasi Produksi (Belum Dilakukan)
+## D. Rilis, Hosting & Optimasi Produksi
 
-- [ ] **Pilih platform hosting statis** (Vercel, Netlify, Cloudflare Pages, atau GitHub Pages) dengan root direktori build `app/` (`npm run build` → `app/dist`).
-- [ ] **Tambahkan aturan rewrite SPA** (`/articles/*` → `/index.html`) pada penyedia hosting agar tautan langsung artikel tidak menghasilkan 404 saat halaman dimuat ulang.
-- [ ] **Hubungkan domain kustom & HTTPS** setelah situs siap dipublikasikan.
-- [ ] **Buat gambar Open Graph (`1200×630`)** dan lengkapi URL absolut `og:url` serta `og:image` (serta `twitter:image`) di `app/index.html` agar pratinjau tautan di LinkedIn/WhatsApp tampil optimal.
-- [ ] **Sentuhan opsional**: perbarui `app/public/favicon.svg` agar lebih spesifik dengan identitas `kalehh`, dan pertimbangkan analytics ringan bebas pelacakan berlebih bila dibutuhkan saat rilis publik.
+- [x] Publikasikan [portofolio di GitHub Pages](https://michaelnasution.github.io/kaleh-web-portofolio/) melalui [GitHub Actions](.github/workflows/deploy-pages.yml) setiap ada push ke `main`.
+- [x] Siapkan `404.html` sebagai halaman cadangan untuk tautan langsung artikel.
+- [x] Pasang [potret transparan](app/public/images/contact-portrait.png) pada bagian Kontak.
+- [ ] Uji tautan langsung dan muat ulang artikel pertama setelah terbit. Jika perlu status HTTP 200, buat halaman statis untuk setiap slug.
+- [ ] Hubungkan domain kustom bila diperlukan dan periksa HTTPS pada domain tersebut.
+- [ ] Buat gambar Open Graph (1200 × 630) dan lengkapi URL absolut `og:url`, `og:image`, serta `twitter:image` di [index.html](app/index.html).
+- [ ] Pertimbangkan ikon situs khusus dan analitik ringan yang menjaga privasi.
